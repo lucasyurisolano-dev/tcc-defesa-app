@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cronômetro TCC">
+<meta name="theme-color" content="#0e1117">
+<title>Cronômetro TCC — Silencioso (15 min)</title>
+<style>
+:root{--bg:#0e1117;--pn:#161b26;--pn2:#1d2433;--tx:#e6e9ef;--mu:#9aa3b5;--ac:#4f8cff;--ok:#4fd18b;--at:#f5b942;--er:#ff6b6b;--bd:#2a3244}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+header{padding:10px 16px;background:var(--pn);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0}header small{color:var(--mu);display:block;font-weight:400}
+header a{color:var(--ac);font-size:13px;text-decoration:none}
+main{max-width:520px;margin:0 auto;padding:12px}
+.pn{background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
+h2{font-size:18px;margin:2px 0 4px}h3{font-size:15px;margin:0 0 8px}
+button{background:var(--pn2);color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:12px;font:inherit;font-weight:600;cursor:pointer;min-height:56px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:active{border-color:var(--ac)}button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-size:20px;min-height:68px}
+button.rec{background:#b3261e;border-color:#b3261e;color:#fff}button.alt{background:#3a2d0c;border-color:var(--at);color:var(--at)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.grid1{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+.tempo{font-size:64px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums;text-align:center}.tempo small{font-size:22px;color:var(--mu);font-weight:500}
+.bom{color:var(--ok)}.atencao{color:var(--at)}.ruim{color:var(--er)}
+.sub{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
+.trilho{height:12px;background:var(--pn2);border-radius:6px;overflow:hidden;margin:8px 0}.barra{height:100%;width:0;transition:width .2s}
+.barra.bom{background:var(--ok)}.barra.atencao{background:var(--at)}.barra.ruim{background:var(--er)}
+.meta-linha{color:var(--mu);font-size:13px;margin:2px 0}
+#pace{font-size:20px;font-weight:700;text-align:center;border-radius:10px;padding:8px;background:var(--pn2);margin-top:8px}
+#paceDet{white-space:pre-line;text-align:center;margin-top:6px}
+#seloSilencioso{background:#0f2a1a;color:var(--ok);border:1px solid var(--ok);border-radius:10px;padding:2px 10px;font-size:12px;display:inline-block;margin-top:6px}
+#lista{list-style:none;margin:0;padding:0}#lista li{display:grid;grid-template-columns:28px 1fr auto;gap:6px;padding:7px 4px;border-bottom:1px solid var(--bd);font-size:14px;color:var(--mu)}
+#lista li.ativo{color:var(--tx);background:#1c2a47;border-radius:8px}#lista li.feito{color:var(--ok)}#lista b{color:var(--ac)}
+#marcos{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#marcos span{font-size:12px;border:1px solid var(--bd);border-radius:10px;padding:2px 8px;color:var(--mu)}#marcos span.feito{color:var(--ok);border-color:var(--ok);text-decoration:line-through}
+#aviso{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);width:calc(100% - 32px);max-width:480px;text-align:center;background:#222b3d;border:1px solid var(--ac);padding:10px 16px;border-radius:10px;z-index:20}
+[hidden]{display:none!important}
+#pulsoVib{position:fixed;inset:0;pointer-events:none;z-index:99999;opacity:0;box-shadow:inset 0 0 0 14px #ffd400, inset 0 0 80px 20px rgba(255,212,0,.55)}
+#pulsoVib.on{animation:pulsoVib .45s ease-in-out 3}
+#pulsoVib.fim{box-shadow:inset 0 0 0 18px #ff3b30, inset 0 0 100px 30px rgba(255,59,48,.65)}
+#pulsoVib.fim.on{animation-duration:.35s;animation-iteration-count:4}
+@keyframes pulsoVib{0%,100%{opacity:0}50%{opacity:1}}
+#iosSwitch{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+</style>
+</head>
+<body>
+<header><h1>Cronômetro TCC — Silencioso (15 min)<small>Defesa do TCC · 8 blocos · só vibração e pulso na tela, sem som</small></h1><a href="../">← Início</a></header>
+<main>
+<div class="pn">
+<div class="meta-linha" id="blocoNum"></div><h2 id="blocoTitulo"></h2>
+<div class="tempo bom" id="tempoTotal">0:00<small> / 15:00</small></div>
+<div class="trilho"><div id="barraTotal" class="barra bom"></div></div>
+<div class="meta-linha" style="text-align:center">Bloco atual: <b id="tempoBloco">0:00 / 0:00</b></div>
+<div class="trilho"><div id="barraBloco" class="barra bom"></div></div>
+<div id="pace" class="bom">No ritmo</div><div id="paceDet" class="meta-linha"></div>
+<div class="grid1"><button id="btnIniciar" class="pri" type="button">Iniciar</button></div>
+<div class="grid2"><button id="btnAnt" type="button">◀ Bloco anterior</button><button id="btnProx" type="button">Próximo bloco ▶</button></div>
+<div class="grid2"><button id="btnReiniciar" type="button">Reiniciar</button><button id="btnTestar" class="alt" type="button">Testar alerta / vibração</button></div>
+<div style="text-align:center"><span id="seloSilencioso">Modo silencioso travado · zero som</span></div>
+<div class="meta-linha" id="statusVib" style="text-align:center"></div>
+</div>
+<div class="pn"><h3>Blocos (alvo total 15:00)</h3><ul id="lista"></ul></div>
+<div class="pn"><h3>Alertas progressivos</h3><div class="meta-linha">Vibração mais forte a cada marco. No iPhone o Safari não vibra por código: a tela pulsa em amarelo e vermelho.</div><div id="marcos"></div></div>
+</main>
+<div id="aviso" hidden></div>
+<div id="pulsoVib" aria-hidden="true"></div>
+<input type="checkbox" switch id="iosSwitch" tabindex="-1" aria-hidden="true"><label for="iosSwitch" id="iosSwitchLabel" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></label>
+<script>
+(function(){
+"use strict";
+var SILENCIOSO = true; // travado: este app nunca cria AudioContext nem toca som
+var BLOCOS = [
+ {n:1, nome:"Abertura", alvo:60},
+ {n:2, nome:"Introdução", alvo:75},
+ {n:3, nome:"Objetivo", alvo:75},
+ {n:4, nome:"Relato de caso", alvo:120},
+ {n:5, nome:"Exames e dados", alvo:150},
+ {n:6, nome:"Cadeia e barreiras", alvo:150},
+ {n:7, nome:"Discussão", alvo:120},
+ {n:8, nome:"Conclusão e agradecimento", alvo:150}
+];
+var TOTAL = 900, ini = 0;
+BLOCOS.forEach(function(b){ b.ini = ini; ini += b.alvo; b.fim = ini; });
+// 12 marcos: 8 fins de bloco (o último é 15:00) + 13:00, 13:30, 14:00, 14:30
+var MARCOS = [];
+BLOCOS.forEach(function(b){ MARCOS.push({t:b.fim, tipo: b.n === 8 ? "fim" : (b.n === 7 ? "corte_alto" : (b.n >= 4 ? "corte_medio" : "corte_leve")), txt:"Fim do bloco " + b.n + " · " + b.nome}); });
+MARCOS.push({t:780, tipo:"penultimo", txt:"13:00 · reta final (faltam 2 min)"});
+MARCOS.push({t:810, tipo:"penultimo", txt:"13:30 · faltam 1:30"});
+MARCOS.push({t:840, tipo:"tempo60", txt:"14:00 · falta 1 min"});
+MARCOS.push({t:870, tipo:"tempo30", txt:"14:30 · faltam 30 s"});
+MARCOS.sort(function(a,b){ return a.t - b.t; });
+var PADROES = {
+ lap:[200], teste:[500,120,500,120,700],
+ corte_leve:[300,100,300], corte_medio:[450,110,450,110,550], corte_alto:[600,120,600,120,750],
+ penultimo:[750,120,750,120,900,120,900], tempo60:[350,120,350,120,350], tempo30:[450,100,450,100,450,100,450],
+ fim:[1000,140,1000,140,1200,140,1500]
+};
+function $(i){ return document.getElementById(i); }
+function fmt(s){ s = Math.max(0, Math.floor(s)); var m = Math.floor(s/60), r = s%60; return m + ":" + (r<10?"0":"") + r; }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+var est = {rodando:false, inicio:0, acum:0, id:null, bloco:0, blocoIni:0, laps:[], disparados:{}, fimDefesa:false};
+var vibLog = [], wake = null, audioCreated = 0, resetT = null;
+function tempo(){ return est.acum + (est.rodando ? (Date.now() - est.inicio)/1000 : 0); }
+function aviso(m){ var a = $("aviso"); a.textContent = m; a.hidden = false; clearTimeout(aviso._t); aviso._t = setTimeout(function(){ a.hidden = true; }, 4000); }
+function iosHaptic(vezes){ var lab = $("iosSwitchLabel"); if (!lab) return; for (var k = 0; k < vezes; k++){ (function(d){ setTimeout(function(){ try { lab.click(); } catch(e){} }, d); })(k*150); } }
+function pulsoVisual(tipo){
+  var el = $("pulsoVib"); if (!el) return;
+  var critico = (tipo === "fim" || tipo === "penultimo" || tipo === "tempo30");
+  el.classList.remove("on"); el.classList.toggle("fim", critico); void el.offsetWidth; el.classList.add("on");
+  setTimeout(function(){ el.classList.remove("on"); }, tipo === "fim" ? 4500 : (critico ? 3200 : 2000));
+}
+function vibrar(tipo, msg){
+  var padrao = PADROES[tipo] || PADROES.teste, ok = false;
+  try { if (typeof navigator.vibrate === "function") ok = navigator.vibrate(padrao) === true; } catch(e){}
+  iosHaptic(tipo === "fim" ? 7 : (tipo === "penultimo" ? 5 : (tipo === "tempo30" ? 4 : 3)));
+  pulsoVisual(tipo);
+  vibLog.push({tipo:tipo, padrao:padrao.slice(), suportado:ok, em:Date.now()});
+  if (msg) aviso(msg + (ok ? " · vibrou" : " · pulso na tela"));
+  return ok;
+}
+function keepAwake(){ try { if ("wakeLock" in navigator) navigator.wakeLock.request("screen").then(function(w){ wake = w; }).catch(function(){}); } catch(e){} }
+function releaseAwake(){ try { if (wake){ wake.release(); wake = null; } } catch(e){} }
+function saldoPace(){
+  // saldo em segundos: positivo = atrasado, negativo = adiantado
+  var t = tempo(), b = BLOCOS[est.bloco], saldo = 0;
+  if (est.laps.length){ var u = est.laps[est.laps.length-1]; saldo = u.acum - BLOCOS[u.bloco-1].fim; }
+  var emBloco = t - est.blocoIni;
+  if (emBloco > b.alvo) saldo = Math.max(saldo, (est.blocoIni - b.ini) + emBloco - b.alvo);
+  return saldo;
+}
+function render(){
+  var t = tempo(), b = BLOCOS[est.bloco], eb = Math.max(0, t - est.blocoIni);
+  $("blocoNum").textContent = "Bloco " + b.n + " de " + BLOCOS.length;
+  $("blocoTitulo").textContent = b.nome;
+  var clsT = t > TOTAL ? "ruim" : (t > 780 ? "atencao" : "bom");
+  $("tempoTotal").className = "tempo " + clsT;
+  $("tempoTotal").innerHTML = fmt(t) + "<small> / 15:00</small>";
+  var bt = $("barraTotal"); bt.style.width = Math.min(100, t/TOTAL*100) + "%"; bt.className = "barra " + clsT;
+  var p = eb / b.alvo, clsB = p > 1 ? "ruim" : (p >= 0.85 ? "atencao" : "bom");
+  $("tempoBloco").textContent = fmt(eb) + " / " + fmt(b.alvo);
+  var bb = $("barraBloco"); bb.style.width = Math.min(100, p*100) + "%"; bb.className = "barra " + clsB;
+  var s = saldoPace(), pace = $("pace"), txt, cls;
+  if (!est.rodando && t === 0){ txt = "Pronto para iniciar"; cls = "bom"; }
+  else if (s <= -10){ txt = "Adiantado " + fmt(-s); cls = "bom"; }
+  else if (s >= 10){ txt = "Atrasado +" + fmt(s); cls = "ruim"; }
+  else { txt = "No ritmo"; cls = "bom"; }
+  pace.textContent = txt; pace.className = cls;
+  var det = "";
+  if (est.laps.length){ var u = est.laps[est.laps.length-1]; var rit = u.acum / BLOCOS[u.bloco-1].fim; det = "Último: bloco " + u.bloco + " em " + fmt(u.real) + " (alvo " + fmt(BLOCOS[u.bloco-1].alvo) + ")\nProjeção para 15 min: " + fmt(TOTAL*rit) + (TOTAL*rit > TOTAL ? " · acelere" : " · no tempo"); }
+  else if (t > 0) det = "Toque em Próximo bloco ao terminar cada bloco para medir o ritmo.";
+  $("paceDet").textContent = det;
+  $("btnIniciar").textContent = est.rodando ? "Pausar" : (t > 0 ? "Continuar" : "Iniciar");
+  $("btnIniciar").className = est.rodando ? "rec" : "pri";
+  $("lista").innerHTML = BLOCOS.map(function(x, i){
+    var lap = est.laps[i], cl = lap ? "feito" : (i === est.bloco ? "ativo" : "");
+    var ex = lap ? (fmt(lap.real) + " / " + fmt(x.alvo)) : fmt(x.alvo);
+    return "<li class='" + cl + "'><b>" + x.n + "</b><span>" + esc(x.nome) + "</span><span>" + ex + "</span></li>";
+  }).join("");
+  $("marcos").innerHTML = MARCOS.map(function(m){ return "<span class='" + (t >= m.t ? "feito" : "") + "'>" + fmt(m.t) + "</span>"; }).join("");
+}
+function tick(){
+  var t = tempo(), ultimo = null;
+  MARCOS.forEach(function(m, i){ if (t >= m.t && !est.disparados[i]){ est.disparados[i] = true; ultimo = m; } });
+  if (ultimo) vibrar(ultimo.tipo, ultimo.txt);
+  render();
+}
+function iniciar(){ if (est.rodando) return; est.rodando = true; est.inicio = Date.now(); est.id = setInterval(tick, 250); keepAwake(); tick(); }
+function pausar(){ if (!est.rodando) return; est.acum = tempo(); est.rodando = false; clearInterval(est.id); releaseAwake(); render(); }
+function alternar(){ if (est.rodando) pausar(); else iniciar(); }
+function proximo(){
+  var t = tempo(), b = BLOCOS[est.bloco];
+  if (est.laps.length > est.bloco) return;
+  est.laps.push({bloco:b.n, real:Math.max(1, t - est.blocoIni), acum:t});
+  vibrar("lap", "Bloco " + b.n + " fechado em " + fmt(t - est.blocoIni));
+  if (est.bloco < BLOCOS.length - 1){ est.bloco++; est.blocoIni = t; }
+  else { est.fimDefesa = true; pausar(); aviso("Último bloco concluído em " + fmt(t)); }
+  render();
+}
+function anterior(){
+  if (!est.laps.length) return;
+  est.laps.pop(); est.fimDefesa = false; est.bloco = est.laps.length;
+  est.blocoIni = est.laps.length ? est.laps[est.laps.length-1].acum : 0;
+  render();
+}
+function reiniciar(){
+  var b = $("btnReiniciar");
+  if ((est.rodando || tempo() > 0) && !resetT){
+    b.textContent = "Toque de novo para zerar"; resetT = setTimeout(function(){ resetT = null; b.textContent = "Reiniciar"; }, 3000); return;
+  }
+  clearTimeout(resetT); resetT = null; b.textContent = "Reiniciar";
+  pausar(); est = {rodando:false, inicio:0, acum:0, id:null, bloco:0, blocoIni:0, laps:[], disparados:{}, fimDefesa:false}; render();
+}
+function testar(){
+  var ok = vibrar("teste", "Teste de alerta");
+  $("statusVib").textContent = ok ? "Vibração suportada neste aparelho." : "Este navegador não vibra por código (iPhone/Safari): use o pulso visual na tela.";
+}
+function init(){
+  $("btnIniciar").addEventListener("click", alternar); $("btnProx").addEventListener("click", proximo);
+  $("btnAnt").addEventListener("click", anterior); $("btnReiniciar").addEventListener("click", reiniciar); $("btnTestar").addEventListener("click", testar);
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden){ if (est.rodando) keepAwake(); tick(); } });
+  render();
+}
+window.CronoTCC = {BLOCOS:BLOCOS, MARCOS:MARCOS, estado:function(){ return est; }, vibLog:function(){ return vibLog; }, tempo:tempo, silencioso:SILENCIOSO, audioCreated:function(){ return audioCreated; }};
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+<\/script>
+</body>
+</html>

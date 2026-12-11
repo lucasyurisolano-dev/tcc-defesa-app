@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste do TCC — Treino da Defesa</title>
+<style>
+:root{--bg:#0e1117;--pn:#161b26;--pn2:#1d2433;--tx:#e6e9ef;--mu:#9aa3b5;--ac:#4f8cff;--ok:#4fd18b;--at:#f5b942;--er:#ff6b6b;--bd:#2a3244}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--pn);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0}header small{color:var(--mu);display:block;font-weight:400}
+.wrap{display:grid;grid-template-columns:260px 1fr 340px;gap:12px;padding:12px;max-width:1500px;margin:0 auto}
+.pn{background:var(--pn);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:12px}
+h2{font-size:18px;margin:4px 0}h3{font-size:15px;margin:0 0 8px}h4{margin:12px 0 6px;font-size:14px}
+button{background:var(--pn2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}button.rec{background:#b3261e;border-color:#b3261e;color:#fff}
+#listaBlocos{display:flex;flex-direction:column;gap:6px}
+#listaBlocos button{display:grid;grid-template-columns:28px 1fr 34px;gap:6px;text-align:left;align-items:center}
+#listaBlocos button.ativo{border-color:var(--ac);background:#1c2a47}
+.num{font-weight:700;color:var(--ac)}.best{color:var(--ok);text-align:right;font-weight:600}.nm{font-size:13px}
+.meta-linha{color:var(--mu);font-size:13px;margin:2px 0}
+.tempo{font-size:38px;font-weight:700;font-variant-numeric:tabular-nums}.bom{color:var(--ok)}.atencao{color:var(--at)}.ruim{color:var(--er)}
+.trilho{height:10px;background:var(--pn2);border-radius:6px;overflow:hidden;margin:6px 0}.barra{height:100%;width:0;transition:width .2s}
+.barra.bom{background:var(--ok)}.barra.atencao{background:var(--at)}.barra.ruim{background:var(--er)}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.caixa{background:var(--pn2);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;margin-top:8px}
+.caixa .passo{color:var(--at);font-weight:600;margin:10px 0 2px;font-size:13px}.caixa p{margin:4px 0}
+[hidden]{display:none!important}
+textarea{width:100%;min-height:150px;background:#0b0e14;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:10px;font:inherit;resize:vertical}
+.status{font-size:13px;color:var(--mu)}.status.erro{color:var(--er)}
+.nota{font-size:28px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin:8px 0}
+.cards div{background:var(--pn2);border-radius:8px;padding:6px 8px;text-align:center}.cards b{display:block;font-size:18px}.cards span{font-size:11px;color:var(--mu)}
+.chip{display:inline-block;border-radius:12px;padding:2px 9px;margin:2px;font-size:12px}.chip.ok{background:#173d2a;color:var(--ok)}
+.faltas li{margin-bottom:8px}.faltas i{color:#cfd6e4}.alertas li{color:var(--at)}.peso{font-size:11px;color:var(--at);border:1px solid var(--at);border-radius:8px;padding:0 5px}
+.proj{color:var(--mu);font-size:13px;margin:4px 0}
+input[type=number]{width:80px;background:#0b0e14;color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:6px}
+.selo{background:#3a2d0c;color:var(--at);border:1px solid var(--at);border-radius:10px;padding:2px 8px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid var(--bd);padding:4px;text-align:left}
+canvas{width:100%;height:120px;background:#0b0e14;border-radius:8px}
+#listaCortes{list-style:none;padding:0;margin:6px 0;font-size:13px}#listaCortes li{padding:2px 0;color:var(--mu)}#listaCortes li.feito{color:var(--ok);text-decoration:line-through}
+#aviso{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#222b3d;border:1px solid var(--ac);padding:10px 16px;border-radius:10px;z-index:20}
+audio{width:100%;margin-top:6px}
+body.pseudo-fs{position:fixed;inset:0;overflow:auto;z-index:9999}
+.wrap>aside,.wrap>main{min-width:0}@media (max-width:1100px){.wrap{grid-template-columns:minmax(0,1fr)}#listaBlocos{flex-direction:row;overflow-x:auto;-webkit-overflow-scrolling:touch}#listaBlocos button{min-width:180px;flex:0 0 auto}}
+/* Modo silencioso + vibracao */
+#pulsoVib{position:fixed;inset:0;pointer-events:none;z-index:99999;opacity:0;box-shadow:inset 0 0 0 14px #ffd400, inset 0 0 80px 20px rgba(255,212,0,.55)}
+#pulsoVib.on{animation:pulsoVib .45s ease-in-out 3}
+#pulsoVib.fim.on{box-shadow:inset 0 0 0 18px #ff3b30, inset 0 0 100px 30px rgba(255,59,48,.65);animation-duration:.35s;animation-iteration-count:4}
+@keyframes pulsoVib{0%,100%{opacity:0}50%{opacity:1}}
+#seloSilencioso{background:#0f2a1a;color:var(--ok);border:1px solid var(--ok);border-radius:10px;padding:2px 8px;font-size:12px;display:inline-block;margin-top:6px}
+#btnTestarVib{font-size:13px}
+#iosSwitch{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+
+/* Perguntas da banca */
+#bqNav{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+#bqNav button{padding:3px 0;min-width:32px;font-size:13px;flex:0 0 auto}
+#bqNav button.ativo{border-color:var(--ac);background:#1c2a47}
+#bqNav button.dom{color:var(--ok);border-color:var(--ok)}
+#bqPergunta{font-size:16px;font-weight:600;margin:8px 0;overflow-wrap:anywhere}
+#bqResp .bq-nao{color:var(--at);margin-top:8px}#bqResp p{overflow-wrap:anywhere}
+#bqResumo{margin:2px 0}
+
+#rcPainel .linha button{font-size:13px}
+#rcBox{max-height:60vh;overflow:auto}#rcBox h4{color:var(--at)}#rcBox ul{padding-left:18px;margin:4px 0}#rcBox li,#rcBox p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><h1>Teste do TCC — Treino da Defesa<small>Cortisol, fotoperíodo e barreira imune: eixos da sanidade de teleósteos em aquicultura e pesca · Anclivepa · meta 12 a 15 min</small></h1>
+<div class="linha"><a href="../" style="color:var(--ac);text-decoration:none">← Início</a><span>Nota geral: <b id="notaGeral">–</b></span><button id="btnTelaCheia" type="button" aria-pressed="false">Tela cheia</button></div></header>
+<div class="wrap">
+<aside><div class="pn"><h3>Blocos</h3><div id="listaBlocos"></div></div>
+</aside>
+<main>
+<div class="pn"><div class="meta-linha" id="blocoNum"></div><h2 id="blocoTitulo"></h2><div class="meta-linha" id="blocoBanner"></div><div class="meta-linha" id="blocoAlvo"></div>
+<div class="tempo bom" id="tempo">0:00</div><div class="trilho"><div id="barra" class="barra bom"></div></div><div id="alertaTempo" class="atencao"></div>
+<div class="linha"><button id="btnIniciar" type="button">Iniciar</button><button id="btnPausar" type="button">Pausar</button><button id="btnZerar" type="button">Zerar</button><span style="flex:1"></span><button id="btnAnt" type="button">◀ Anterior</button><button id="btnProx" type="button">Próximo ▶</button></div>
+<div class="linha"><button id="btnPontos" type="button" aria-expanded="false" aria-controls="painelPontos">Mostrar pontos-chave</button><button id="btnRoteiro" type="button" aria-expanded="false" aria-controls="painelRoteiro">Mostrar roteiro</button><button id="btnBanco" type="button" aria-expanded="false" aria-controls="painelBanco">Mostrar banco de conceitos</button></div>
+<div id="painelPontos" class="caixa" hidden></div><div id="painelRoteiro" class="caixa" hidden></div><div id="painelBanco" class="caixa" hidden></div></div>
+<div class="pn"><h3>Fale o bloco</h3><div class="linha"><button id="btnGravar" class="rec" type="button">● Gravar e transcrever</button><button id="btnParar" type="button" disabled>■ Parar</button><span id="statusVoz" class="status"></span></div>
+<textarea id="transcricao" placeholder="A transcrição aparece aqui. Sem microfone, digite ou cole o que você falaria. Pode editar antes de avaliar."></textarea>
+<audio id="audioRev" controls hidden></audio>
+<div class="linha"><button id="btnAvaliar" class="pri" type="button">Avaliar</button><button id="btnRegistrar" type="button" disabled>Registrar nota</button></div><div id="resultado"></div></div>
+<div class="pn" id="bqPainel"><h3>Perguntas da banca <small class="meta-linha" id="bqResumo"></small></h3>
+<div id="bqNav" role="group" aria-label="Perguntas da banca"></div>
+<div class="meta-linha" id="bqNum"></div><div id="bqPergunta" aria-live="polite"></div>
+<div class="linha"><button id="bqAnt" type="button">◀ Anterior</button><button id="bqProx" type="button">Próxima ▶</button><button id="bqSort" type="button">Sortear pergunta</button></div>
+<div class="linha"><button id="bqVer" type="button" aria-expanded="false" aria-controls="bqResp">Ver resposta-modelo</button><button id="bqDom" type="button" aria-pressed="false">Marcar como dominada</button></div>
+<div id="bqResp" class="caixa" hidden></div></div>
+<div class="pn" id="rcPainel"><h3>Recursos offline <small class="meta-linha">(tudo guardado neste arquivo)</small></h3>
+<div class="linha"><button id="rcOrat" type="button" aria-expanded="false">Oratória e transições</button><button id="rcGlos" type="button" aria-expanded="false">Glossário</button><button id="rcFato" type="button" aria-expanded="false">Base factual</button><button id="rcSim" type="button" aria-expanded="false">Simulado</button></div>
+<div class="linha"><button id="rcExp" type="button">Exportar backup (JSON)</button><button id="rcImp" type="button">Importar backup (JSON)</button><input type="file" id="rcArq" accept="application/json,.json" hidden><small id="rcStatus" class="meta-linha"></small></div>
+<div id="rcBox" class="caixa" hidden></div></div>
+</main>
+<aside><div class="pn"><h3>Meta</h3><div class="linha"><label>Nota-meta (0 a 10) <input id="metaInput" type="number" min="0" max="10" step="0.5"></label><span id="seloMeta" class="selo" hidden>Meta travada</span></div><small class="meta-linha">A meta trava na primeira nota registrada.</small></div>
+<div class="pn"><h3>Estatística geral</h3><div id="stats"></div><canvas id="grafico" width="600" height="160"></canvas><div id="statsBloco"></div></div>
+<div class="pn"><h3>Histórico</h3><table><thead><tr><th>Data</th><th>Bloco</th><th>Nota</th><th>Tempo</th><th>Fala</th></tr></thead><tbody id="historico"></tbody></table><div class="linha"><button id="btnExportar" type="button">Exportar dados (JSON)</button></div></div></aside>
+</div>
+<div id="aviso" hidden></div>
+<div id="pulsoVib" aria-hidden="true"></div>
+<input type="checkbox" switch id="iosSwitch" tabindex="-1" aria-hidden="true"><label for="iosSwitch" id="iosSwitchLabel" aria-hidden="true" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></label>
+<script>
+// Módulo de áudio offline (Web Audio API) + Wake Lock para cronômetro TCC (9 cortes)
+window.TCCAudio = (() => {
+  let ctx = null;
+  let wakeLock = null;
+  function ensureCtx() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  const SILENCIOSO = true; // Modo silencioso travado: nenhum som e emitido
+  function tone(freq, durMs, delayMs = 0, type = 'sine', gainVal = 0.25) {
+    if (SILENCIOSO) return;
+    const c = ensureCtx();
+    const t0 = c.currentTime + delayMs / 1000;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(gainVal, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + durMs / 1000);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(t0);
+    osc.stop(t0 + durMs / 1000 + 0.02);
+  }
+  return {
+    unlock() { if (!SILENCIOSO) ensureCtx(); },
+    bipeBloco() { tone(880, 180, 0); tone(1174, 220, 200); },
+    alarmeFinal() { tone(880, 220, 0, 'triangle', 0.3); tone(1174, 220, 260, 'triangle', 0.3); tone(1396, 500, 520, 'triangle', 0.35); },
+    async keepAwake() {
+      try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
+    },
+    async releaseAwake() {
+      try { if (wakeLock) { await wakeLock.release(); wakeLock = null; } } catch (_) {}
+    }
+  };
+})();
+
+</script>
+<script>
+var BLOCOS = [
+{n:1, titulo:"Abertura e contexto (FAO e alostase)", ini:0, fim:80, banner:"Passo 1 Cabeçalho + Passo 2 Introdução, 1º parágrafo",
+ pontos:["Cumprimentar a banca, a orientadora Profa. Diana Meira de Almeida Tiossi e o coorientador Prof. Carlos Eduardo Malavasi Bruno.","Revisão bibliográfica integrativa (não experimento com animais vivos); dizer 'aquicultura' (não agricultura) e 'teleósteos' (não só 'peixe').","Nome e título completo: Cortisol, fotoperíodo e barreira imune: eixos da sanidade de teleósteos em aquicultura e pesca.","FAO (2022): em 2020 a aquicultura produziu 87,5 milhões de t; a pesca extrativa 90,3 milhões. Nunca dizer 'mais de 90' para a aquicultura.","Alostase = ajuste normal (libera cortisol, resolve, volta ao normal).","Sobrecarga alostática = o estímulo não para. Gerador de emergência ligado por meses: superaquece e para. No peixe: imunossupressão e doença."],
+ roteiro:[["PASSO 1: Cabeçalho","Boa tarde a todos. Boa tarde à banca, à minha orientadora, professora Diana Meira de Almeida Tiossi, e ao meu coorientador, professor Carlos Eduardo Malavasi Bruno. Meu nome é Lucas Yuri Solano, e o meu trabalho se chama \"Cortisol, fotoperíodo e barreira imune: eixos da sanidade de teleósteos em aquicultura e pesca\"."],["PASSO 2: Introdução, 1º parágrafo","Segundo a Organização das Nações Unidas para a Alimentação e a Agricultura (FAO), em 2020 a aquicultura produziu 87,5 milhões de toneladas de animais aquáticos, quase o mesmo que a pesca extrativa, com 90,3 milhões. Produzir nessa escala exige respeitar os limites do peixe."],["PASSO 2: Alostase","Para explicar esses limites, eu uso dois conceitos. Alostase é a capacidade do organismo de se ajustar a uma mudança: o peixe libera cortisol, resolve o problema e volta ao normal. A sobrecarga alostática acontece quando o estímulo não para. É como um gerador de emergência ligado por meses: uma hora ele superaquece e o sistema para. No peixe, isso aparece como imunossupressão e doença."]],
+ conceitos:[
+  {nome:"Cumprimento à banca", v:["boa tarde","bom dia","boa noite","banca"]},
+  {nome:"Orientadora Diana", v:["diana","tiossi","orientadora"]},
+  {nome:"Coorientador Carlos Eduardo", v:["carlos eduardo","malavasi","coorientador","co orientador"]},
+  {nome:"Título: cortisol, fotoperíodo e barreira", todos:[["cortisol"],["fotoperiodo","foto periodo"],["barreira"]], peso:2},
+  {nome:"Teleósteos / peixes ósseos", v:["teleosteo","peixes osseos","peixe osseo"]},
+  {nome:"FAO", v:["fao","nacoes unidas"]},
+  {nome:"87,5 milhões de t (aquicultura 2020)", v:["87 5","87 e meio","oitenta e sete e meio","oitenta e sete virgula cinco","oitenta e sete milhoes","87 milhoes"], peso:2},
+  {nome:"Pesca extrativa 90,3 milhões", v:["90 3","noventa virgula tres","pesca extrativa","pesca de captura"]},
+  {nome:"Alostase", v:["alostase","alostasia"]},
+  {nome:"Sobrecarga alostática", v:["sobrecarga"]},
+  {nome:"Metáfora do gerador de emergência", v:["gerador"]},
+  {nome:"Imunossupressão e doença", v:["imunossupress","imuno supress"]}
+ ]},
+{n:2, titulo:"Objetivo: os três eixos e o método", ini:80, fim:135, banner:"Passo 3 Objetivo (eixos e método)",
+ pontos:["Objetivo: integrar três eixos da sanidade dos peixes ósseos.","Eixo 1: barreira física (pele, muco e brânquias).","Eixo 2: neuroendócrino (cortisol e melatonina, regulados pela luz).","Eixo 3: pesca de arrasto e bem-estar animal.","Método: revisão integrativa em PubMed, Web of Science e Scopus, de 2010 a 2025, + relato de caso de luz constante em tilápia-do-Nilo (eixos 1 e 2 juntos)."],
+ roteiro:[["PASSO 3: Objetivo: os três eixos","O objetivo foi integrar três eixos da sanidade dos peixes ósseos. O eixo 1 é a barreira física: pele, muco e brânquias. O eixo 2 é o neuroendócrino: cortisol e melatonina, regulados pela luz. E o eixo 3 é a pesca de arrasto e o bem-estar animal."],["PASSO 3: Objetivo: método","Para isso, fiz uma revisão integrativa nas bases PubMed, Web of Science e Scopus, de 2010 a 2025, e relato um caso de estresse crônico por luz constante em tilápia-do-Nilo, que mostra os eixos 1 e 2 funcionando juntos."]],
+ conceitos:[
+  {nome:"Objetivo: integrar três eixos", v:["objetivo","integrar","tres eixos"]},
+  {nome:"Eixo 1: barreira (pele, muco, brânquias)", todos:[["barreira"],["pele","muco","branquia"]], peso:2},
+  {nome:"Eixo 2: neuroendócrino", v:["neuroendocrin","neuro endocrin"]},
+  {nome:"Cortisol e melatonina", todos:[["cortisol"],["melatonina"]]},
+  {nome:"Regulados pela luz", v:["luz"]},
+  {nome:"Eixo 3: pesca de arrasto", v:["arrasto"], peso:2},
+  {nome:"Bem-estar animal", v:["bem estar"]},
+  {nome:"Revisão integrativa", v:["integrativa"]},
+  {nome:"PubMed", v:["pubmed","pub med"]},
+  {nome:"Web of Science", v:["web of science","web of"]},
+  {nome:"Scopus", v:["scopus","escopus"]},
+  {nome:"Período 2010 a 2025", todos:[["2010","dois mil e dez"],["2025","dois mil e vinte e cinco"]]},
+  {nome:"Relato de caso em tilápia (luz constante)", todos:[["relato","caso"],["tilapia"]]}
+ ]},
+{n:3, titulo:"Introdução: barreiras e eixo do estresse (cortisol)", ini:135, fim:233, banner:"Passo 4 'Barreiras' + Passo 5 'Cortisol e luz'",
+ pontos:["Pele sem queratina; muco renovado com imunoglobulinas, lisozima e lectinas.","Tecidos linfoides associados à pele, brânquias e intestino (SALT, GIALT, GALT).","Biometria com pressa / rede áspera tira muco e escamas: porta para Aeromonas e Saprolegnia (Sveen e colaboradores, 2020).","Eixo hipotálamo-hipófise-inter-renal (HPI): CRH, depois ACTH, depois cortisol nas células inter-renais.","Agudo ajuda; crônico vira problema (Moreira e colaboradores, 2021): hiperglicemia, dislipidemia, imunossupressão (caem linfócitos, trombócitos e fagocitose)."],
+ roteiro:[["PASSO 4: Introdução, 'Barreiras'","Começando pelo eixo 1. A pele do peixe não tem queratina. Quem protege é uma camada de muco, renovada o tempo todo, que carrega imunoglobulinas, lisozima e lectinas. Logo abaixo ficam os tecidos linfoides associados à pele, às brânquias e ao intestino (SALT, GIALT e GALT). Essa barreira é frágil. Uma biometria feita com pressa ou uma rede áspera arrancam muco e escamas, e abrem a porta para oportunistas como Aeromonas e Saprolegnia, segundo Sveen e colaboradores, de 2020."],["PASSO 5: Introdução, 'Cortisol e luz'","Quando essa porta abre, entra o eixo 2. Lesão, manejo ou infecção ativam o eixo hipotálamo-hipófise-inter-renal (HPI). O hipotálamo libera o hormônio liberador de corticotrofina (CRH), a hipófise responde com o hormônio adrenocorticotrófico (ACTH), e as células inter-renais liberam cortisol. No estresse agudo, isso ajuda o peixe a reagir. No estresse crônico, o mesmo hormônio vira o problema. Segundo Moreira e colaboradores, de 2021, o cortisol sustentado causa hiperglicemia, dislipidemia e imunossupressão: caem linfócitos, trombócitos e a fagocitose."]],
+ conceitos:[
+  {nome:"Pele sem queratina", v:["queratina"]},
+  {nome:"Muco", v:["muco"]},
+  {nome:"Imunoglobulinas", v:["imunoglobulina","imuno globulina"]},
+  {nome:"Lisozima", v:["lisozima","lisosima"]},
+  {nome:"Lectinas", v:["lectina"]},
+  {nome:"SALT, GIALT, GALT (tecidos linfoides)", v:["salt","gialt","galt","tecidos linfoides","tecido linfoide"]},
+  {nome:"Biometria / rede áspera", v:["biometria","rede aspera","escamas"]},
+  {nome:"Aeromonas", v:["aeromonas","aero monas","aeromona"]},
+  {nome:"Saprolegnia", v:["saprolegnia","sapro"]},
+  {nome:"Sveen e colaboradores, 2020", v:["sveen","sven","svin"]},
+  {nome:"Eixo HPI (hipotálamo-hipófise-inter-renal)", v:["hipotalamo","hpi","inter renal","interrenal"], peso:2},
+  {nome:"CRH (liberador de corticotrofina)", v:["crh","corticotrofina"]},
+  {nome:"ACTH (adrenocorticotrófico)", v:["acth","adrenocorticotrof"]},
+  {nome:"Estresse agudo x crônico", v:["cronico"]},
+  {nome:"Moreira e colaboradores, 2021", v:["moreira"]},
+  {nome:"Hiperglicemia", v:["hiperglicemia"]},
+  {nome:"Dislipidemia", v:["dislipidemia"]},
+  {nome:"Imunossupressão", v:["imunossupress","imuno supress"]},
+  {nome:"Linfócitos, trombócitos, fagocitose", v:["linfocito","trombocito","fagocitose"]}
+ ]},
+{n:4, titulo:"Introdução: luz, cronomanejo e pesca de arrasto", ini:233, fim:329, banner:"Passo 6 'Cortisol e luz' (luz e cronomanejo) + Passo 7 'Pesca de arrasto'",
+ pontos:["No escuro a glândula pineal produz melatonina: sinal de descanso e recuperação imune.","Lazado e colaboradores (2016): luz constante desorganiza melatonina e ritmos imunes.","Luz 24 h: sem pico noturno de melatonina, sem fase de restauração (gerador sem pausa).","Cronomanejo: ração de manhã (6 h após amanhecer), vacinação e manejo no início da tarde, escuro contínuo à noite.","Tilápia é ectotérmica e diurna: ração à noite piora a conversão alimentar e sobra nitrogênio tóxico.","Pesca de arrasto (Cook e colaboradores, 2018): cortisol 10 a 100 vezes o basal. Senciência. Gestão curadora (Soetaert e colaboradores, 2015)."],
+ roteiro:[["PASSO 6: 'Cortisol e luz', parte da luz","A outra parte do eixo 2 é a luz. No escuro, a glândula pineal produz melatonina, que sinaliza ao corpo a hora de descansar e recuperar a imunidade. Lazado e colaboradores, em 2016, mostraram que a luz constante desorganiza a melatonina e os ritmos imunes. Com a luz ligada 24 horas, não existe o pico noturno de melatonina, e o peixe não entra na fase de restauração. É o gerador ligado sem pausa."],["PASSO 6: Cronomanejo","Daí vem o cronomanejo, que é organizar o dia pelo relógio do peixe: ração de manhã, nas seis horas depois do amanhecer, vacinação e manejo no início da tarde, e escuro contínuo à noite. Como a tilápia é ectotérmica e de hábito diurno, ração à noite é mal aproveitada: a conversão alimentar piora e sobra nitrogênio tóxico na água."],["PASSO 7: Introdução, 'Pesca de arrasto'","O eixo 3 sai do tanque e vai para o mar. Na pesca de arrasto, segundo Cook e colaboradores, de 2018, o cortisol do peixe capturado chega a 10 a 100 vezes o valor basal. Partindo das evidências de senciência em peixes, a gestão curadora usa tecnologia com controle humano para reduzir esse sofrimento, como descrevem Soetaert e colaboradores, em 2015."]],
+ conceitos:[
+  {nome:"Glândula pineal", v:["pineal"]},
+  {nome:"Melatonina (não melanina)", v:["melatonina"], peso:2},
+  {nome:"Descanso / recuperar imunidade", v:["descansar","descanso","restauracao","recuperar a imunidade"]},
+  {nome:"Lazado e colaboradores, 2016", v:["lazado","lasado","lazzado"]},
+  {nome:"Luz 24 horas / constante", v:["24 horas","vinte e quatro horas","luz constante"]},
+  {nome:"Sem pico noturno", v:["pico noturno","pico"]},
+  {nome:"Cronomanejo / relógio do peixe", v:["cronomanejo","crono manejo","relogio do peixe"], peso:2},
+  {nome:"Ração de manhã (6 h após amanhecer)", v:["de manha","amanhecer"]},
+  {nome:"Vacinação e manejo no início da tarde", v:["vacinacao","inicio da tarde"]},
+  {nome:"Escuro contínuo à noite", v:["escuro"]},
+  {nome:"Ectotérmica e diurna", v:["ectoterm","diurn"]},
+  {nome:"Conversão alimentar / nitrogênio", v:["conversao alimentar","nitrogenio"]},
+  {nome:"Pesca de arrasto", v:["arrasto"]},
+  {nome:"Cook e colaboradores, 2018", v:["cook","cuk"]},
+  {nome:"Cortisol 10 a 100 vezes o basal", v:["100 vezes","cem vezes","10 a 100","dez a cem"], peso:2},
+  {nome:"Senciência", v:["senciencia"]},
+  {nome:"Gestão curadora", v:["gestao curadora","curadora"]},
+  {nome:"Soetaert e colaboradores, 2015", v:["soetaert","soetart","sutaert"]}
+ ]},
+{n:5, titulo:"Relato de caso: plantel, sinais, Quadro 1 e gráficos", ini:329, fim:490, banner:"Passos 8 a 11: Relato de Caso, Quadro 1, Gráfico 1 e Gráfico 2",
+ pontos:["Plantel: tilápia-do-Nilo, 12 tanques de 500 m², LED de 500 lux ligado 24 h havia 8 meses.","Sinais (a partir do 6º mês): mortalidade mensal de 0,3% para 2,1%; úlceras hemorrágicas (não 'hematomas'); letargia; conversão alimentar 1,4 para 2,1 (50% mais ração).","Diagnóstico: imunossupressão por estresse crônico com Aeromonas hydrophila.","Quadro 1 (10 peixes): cortisol 78 (ref. 10 a 25 ng/mL); glicose 189 (60 a 120); triglicerídeos 312 (80 a 180); colesterol 248 (100 a 160); trombócitos 28 mil/µL (mín. 70 mil); lisozima 12 U/mL (45 a 90).","Gráfico 1: cortisol +212%, triglicerídeos +73%, glicose +58%, colesterol +55%; trombócitos −60%, lisozima −73%. Desvio = (valor − limite) / limite.","Gráfico 2: mortalidade 0,3% antes, 2,1% após 6 meses, 0,4% aos 30 dias da conduta."],
+ roteiro:[["PASSO 8: Relato de Caso: Plantel","Agora o caso, onde os eixos 1 e 2 aparecem juntos. O plantel era de tilápia-do-Nilo, em 12 tanques de 500 metros quadrados, com iluminação por diodo emissor de luz (LED) de 500 lux, ligada 24 horas por dia havia oito meses."],["PASSO 8: Sinais","A partir do sexto mês, a mortalidade mensal subiu de 0,3% para 2,1%. Apareceram úlceras hemorrágicas e letargia, e a conversão alimentar foi de 1,4 para 2,1: 50% mais ração para o mesmo quilo de peixe."],["PASSO 8: Diagnóstico","O diagnóstico foi imunossupressão por estresse crônico, com infecção por Aeromonas hydrophila."],["PASSO 9: Quadro 1","Neste quadro estão os exames de dez peixes, e os valores em vermelho estão fora da referência. O cortisol estava em 78, para uma referência de 10 a 25 nanogramas por mililitro. A glicose, em 189, para 60 a 120. Os triglicerídeos, em 312, para 80 a 180. E o colesterol total, em 248, para 100 a 160. Do lado imune, os trombócitos caíram para 28 mil por microlitro, quando o mínimo é 70 mil. E a lisozima sérica, enzima que também está no muco, caiu para 12 unidades por mililitro, para uma referência de 45 a 90."],["PASSO 10: Gráfico 1","Este gráfico mostra quanto cada exame passou do limite: cortisol 212% acima, triglicerídeos 73%, glicose 58% e colesterol 55%. Para baixo, trombócitos 60% e lisozima 73% abaixo do mínimo. O desvio é a diferença entre o valor e o limite da faixa de referência, dividida pelo próprio limite."],["PASSO 11: Gráfico 2","E a mortalidade: 0,3% ao mês antes da luz constante, 2,1% depois de seis meses, e 0,4% trinta dias depois da conduta."]],
+ conceitos:[
+  {nome:"Tilápia-do-Nilo", v:["tilapia"]},
+  {nome:"12 tanques de 500 m²", todos:[["12 tanques","doze tanques"],["500 metros","quinhentos metros","500 m"]]},
+  {nome:"LED de 500 lux", v:["lux","diodo emissor","led"], peso:2},
+  {nome:"Oito meses de luz 24 h", v:["oito meses","8 meses"]},
+  {nome:"Mortalidade 0,3% para 2,1%", todos:[["0 3","zero virgula tres","zero tres"],["2 1","dois virgula um","dois e um"]], peso:2},
+  {nome:"Úlceras hemorrágicas", v:["ulceras hemorragicas","ulcera hemorragica","ulceras","ulcera"], peso:2},
+  {nome:"Letargia", v:["letargia","letargic"]},
+  {nome:"Conversão alimentar 1,4 para 2,1 (50% mais ração)", v:["1 4","um virgula quatro","50","cinquenta por cento","conversao alimentar"]},
+  {nome:"Diagnóstico: Aeromonas hydrophila", v:["hydrophila","hidrofila","hidrophila","hydrofila"], peso:2},
+  {nome:"Exames de dez peixes", v:["dez peixes","10 peixes"]},
+  {nome:"Cortisol 78 (ref. 10 a 25)", v:["78","setenta e oito"], peso:2},
+  {nome:"Glicose 189", v:["189","cento e oitenta e nove"]},
+  {nome:"Triglicerídeos 312", v:["312","trezentos e doze"]},
+  {nome:"Colesterol 248", v:["248","duzentos e quarenta e oito"]},
+  {nome:"Trombócitos 28 mil", v:["28 mil","28000","vinte e oito mil"]},
+  {nome:"Lisozima 12", todos:[["lisozima","lisosima"],["12","doze"]]},
+  {nome:"Gráfico 1: cortisol +212%", v:["212","duzentos e doze"]},
+  {nome:"Desvio = diferença sobre o limite", v:["desvio","dividida pelo","dividido pelo"]},
+  {nome:"Gráfico 2: 0,4% após a conduta", v:["0 4","zero virgula quatro","zero quatro"]}
+ ]},
+{n:6, titulo:"Cadeia fisiopatogênica: as 8 caixas", ini:490, fim:570, banner:"Passo 12: Cadeia Fisiopatogênica (faixa do meio, caixas 1 a 8)",
+ pontos:["1 Ambiente: luz constante, 500 lux, 24 h.","2 Pineal: sem fase escura, espera-se a supressão da melatonina (não dosada).","3 Eixo HPI: cortisol sustentado em 78.","4 Metabolismo: hiperglicemia e dislipidemia (glicose 189, triglicerídeos 312).","5 Hemostasia: trombocitopenia, 28 mil/µL.","6 Imunidade: lisozima em queda, 12.","7 Patógeno: Aeromonas hydrophila coloniza as úlceras.","8 Desfecho: doença ulcerativa, óbito de 23% do plantel."],
+ roteiro:[["PASSO 12: Cadeia Fisiopatogênica","Esta cadeia, que eu montei a partir do caso, resume o que aconteceu, do fator externo ao óbito."],["Caixas 1 a 4","Um, ambiente: luz constante, 500 lux, 24 horas. Dois, pineal: sem fase escura, espera-se a supressão da melatonina. Três, eixo hipotálamo-hipófise-inter-renal (HPI): cortisol sustentado em 78. Quatro, metabolismo: hiperglicemia e dislipidemia, com glicose 189 e triglicerídeos 312."],["Caixas 5 a 8","Cinco, hemostasia: trombocitopenia, 28 mil por microlitro. Seis, imunidade: lisozima em queda, 12. Sete, patógeno: Aeromonas hydrophila coloniza as úlceras. E oito, desfecho: doença ulcerativa, com óbito de 23% do plantel."]],
+ conceitos:[
+  {nome:"Caixa 1 Ambiente: luz constante 500 lux 24 h", todos:[["ambiente"],["luz constante","500 lux","24 horas","vinte e quatro horas"]], peso:2},
+  {nome:"Caixa 2 Pineal: supressão da melatonina", todos:[["pineal"],["melatonina"]], peso:2},
+  {nome:"'Espera-se' a supressão (não dosada)", v:["espera se","esperase","supressao","pressupoe"]},
+  {nome:"Caixa 3 Eixo HPI: cortisol 78", todos:[["hpi","hipotalamo","eixo"],["78","setenta e oito","cortisol"]], peso:2},
+  {nome:"Caixa 4 Metabolismo: hiperglicemia e dislipidemia", todos:[["metabolismo","hiperglicemia"],["dislipidemia","glicose"]], peso:2},
+  {nome:"Caixa 5 Hemostasia: trombocitopenia 28 mil", todos:[["hemostasia","trombocitopenia"],["28 mil","vinte e oito mil","trombocit"]], peso:2},
+  {nome:"Caixa 6 Imunidade: lisozima em queda 12", todos:[["imunidade","lisozima","lisosima"],["12","doze","queda"]], peso:2},
+  {nome:"Caixa 7 Patógeno: Aeromonas coloniza úlceras", todos:[["aeromonas","aero monas","hydrophila","hidrofila","patogeno"],["ulcera","coloniza"]], peso:2},
+  {nome:"Caixa 8 Desfecho: doença ulcerativa, óbito 23%", todos:[["23","vinte e tres"],["obito","desfecho","morte","morre","ulcerativa"]], peso:2},
+  {nome:"Ordem: do fator externo ao óbito", v:["fator externo","cadeia"]}
+ ]},
+{n:7, titulo:"Conduta, 30 dias e desfecho (60 dias)", ini:570, fim:641, banner:"Passo 13: Relato de Caso, Conduta + Quadro 1 coluna 30 dias + Desfecho",
+ pontos:["Conduta (causa + infecção): fotoperíodo 14 h luz / 10 h escuro; banhos de NaCl 0,5% por 10 dias; florfenicol 15 mg/kg/dia por 10 dias; ração nas 6 h após o amanhecer; vitamina C e beta-glucanos.","30 dias: cortisol 78 para 31 (ainda 24% acima do limite); glicose 104 (normal); lisozima 12 para 38 (16% abaixo).","Triglicerídeos, colesterol e trombócitos não dosados aos 30 dias: aparecem como n.d.","60 dias: todos os exames normais, nenhuma úlcera nova."],
+ roteiro:[["PASSO 13: Conduta","A conduta tratou a causa e a infecção ao mesmo tempo: fotoperíodo de 14 horas de luz e 10 de escuro, banhos de cloreto de sódio a 0,5%, florfenicol a 15 miligramas por quilo por dia durante dez dias, ração nas seis horas depois do amanhecer, vitamina C e beta-glucanos."],["PASSO 13: Quadro 1, coluna 30 dias","Aos 30 dias, o cortisol caiu de 78 para 31, ainda 24% acima do limite. A glicose foi para 104, já dentro da referência, e a lisozima subiu de 12 para 38."],["PASSO 13: Quadro 1, nota n.d.","Triglicerídeos, colesterol e trombócitos não foram dosados aos 30 dias, por isso aparecem no quadro como não dosado (n.d.)."],["PASSO 13: Desfecho","Aos 60 dias, todos os exames estavam normais e não apareceu nenhuma úlcera nova."]],
+ conceitos:[
+  {nome:"Tratou causa e infecção juntas", v:["causa e a infeccao","causa e infeccao","ao mesmo tempo","conduta"]},
+  {nome:"Fotoperíodo 14 h luz / 10 h escuro", todos:[["14","catorze","quatorze"],["10 de escuro","dez de escuro","10 horas de escuro","dez horas de escuro","escuro"]], peso:2},
+  {nome:"Banho de NaCl 0,5%", v:["cloreto de sodio","nacl","banho de sal","banhos de sal","0 5"]},
+  {nome:"Florfenicol", v:["florfenicol","flor fenicol","florfenicou"], peso:2},
+  {nome:"15 mg/kg/dia por 10 dias", v:["15 miligramas","quinze miligramas","15 mg","dez dias","10 dias"]},
+  {nome:"Ração nas 6 h após amanhecer", v:["seis horas","6 horas","amanhecer"]},
+  {nome:"Vitamina C", v:["vitamina c","vitamina"]},
+  {nome:"Beta-glucanos", v:["beta glucano","betaglucano","beta glucanos","glucano"]},
+  {nome:"30 dias: cortisol 31", v:["31","trinta e um"], peso:2},
+  {nome:"Ainda 24% acima do limite", v:["24 por cento","24","vinte e quatro"]},
+  {nome:"Glicose 104", v:["104","cento e quatro"]},
+  {nome:"Lisozima 38", v:["38","trinta e oito"]},
+  {nome:"n.d. = não dosado aos 30 dias", v:["nao dosad","nao foram dosad","n d"]},
+  {nome:"60 dias: exames normais", v:["60 dias","sessenta dias"], peso:2},
+  {nome:"Nenhuma úlcera nova", v:["ulcera nova","nenhuma ulcera","sem ulcera"]}
+ ]},
+{n:8, titulo:"Discussão, limitações, conclusão e referências", ini:641, fim:794, banner:"Passos 14 a 16: Discussão (3 parágrafos + limitações), Conclusão, Referências (QR codes)",
+ pontos:["Discussão 1: sem fase escura espera-se falta do pico de melatonina (NÃO dosada). Lisozima a 27% do limite inferior (Ellison e colaboradores, 2021; Lazado e colaboradores, 2016).","Discussão 2: cortisol, glicose e lipídios compatíveis com tilápia sob hipóxia, temperatura alterada e densidade alta (Almeida, 2014; Chen e Luo, 2022).","Discussão 3: melhora coincide com fotoperíodo 14/10 e ração diurna (Mazur e colaboradores, 2023; Morales-Lange e colaboradores, 2025).","4 limitações: caso único, sem grupo controle, tratamentos combinados, sem antibiograma. Não prova causa e efeito; justifica estudos controlados.","Conclusão: 'o quadro é compatível com' luz constante, cortisol, imunossupressão, infecção. Cortisol 31 em 30 dias. Gestão curadora na pesca. Barreira, cortisol e luz funcionam juntos; menos antimicrobiano.","34 referências nos 2 QR codes. Agradecer Diana, Carlos Eduardo e banca."],
+ roteiro:[["PASSO 14: Discussão, 1º parágrafo","Na discussão: sem fase escura, espera-se que a pineal não produza o pico noturno de melatonina, que não foi dosada neste caso. E a lisozima caiu para 27% do limite inferior, o que bate com Ellison e colaboradores, de 2021, e Lazado e colaboradores, de 2016."],["PASSO 14: Discussão, 2º parágrafo","O perfil de cortisol, glicose e lipídios é compatível com o descrito em tilápia sob hipóxia, temperatura alterada e densidade alta, por Almeida, em 2014, e por Chen e Luo, em 2022."],["PASSO 14: Discussão, 3º parágrafo","E a melhora coincide com a volta do fotoperíodo de 14 por 10 e com a ração diurna, de acordo com Mazur e colaboradores, de 2023, e Morales-Lange e colaboradores, de 2025."],["PASSO 14: Limitações","Este relato tem quatro limitações: é um caso único, não teve grupo controle, os tratamentos foram combinados e não foi feito antibiograma. Por isso, ele não prova causa e efeito, mas justifica estudos controlados."],["PASSO 15: Conclusão","Concluindo. No caso, o quadro é compatível com uma sequência que vai da luz constante ao cortisol elevado, à imunossupressão e à infecção. A volta ao fotoperíodo de 14 por 10, junto com o tratamento, baixou o cortisol para 31 em 30 dias. E na pesca de arrasto, a gestão curadora une bem-estar animal e sustentabilidade. A mensagem do trabalho é que barreira, cortisol e luz funcionam juntos, e respeitar a biologia do peixe é um caminho para produzir com sanidade e usar menos antimicrobiano."],["PASSO 16: Referências (QR codes)","As 34 referências e o trabalho completo estão nestes dois códigos de resposta rápida (QR codes). Agradeço à professora Diana, ao professor Carlos Eduardo e à banca pela atenção. Fico à disposição para as perguntas."]],
+ conceitos:[
+  {nome:"Melatonina não foi dosada", v:["nao foi dosada","nao dosada","nao foi medida","nao medida"], peso:2},
+  {nome:"Lisozima a 27% do limite inferior", v:["27","vinte e sete"]},
+  {nome:"Ellison e colaboradores, 2021", v:["ellison","elison","elisson"]},
+  {nome:"Lazado e colaboradores, 2016", v:["lazado","lasado","lazzado"]},
+  {nome:"Perfil compatível (hipóxia, temperatura, densidade)", v:["hipoxia","densidade","temperatura"]},
+  {nome:"Almeida, 2014", v:["almeida"]},
+  {nome:"Chen e Luo, 2022", v:["chen","luo"]},
+  {nome:"Melhora com fotoperíodo 14/10 e ração diurna", v:["14 por 10","catorze por dez","quatorze por dez","racao diurna","diurna"]},
+  {nome:"Mazur e colaboradores, 2023", v:["mazur","masur"]},
+  {nome:"Morales-Lange e colaboradores, 2025", v:["morales"]},
+  {nome:"Limitação: caso único", v:["caso unico"], peso:2},
+  {nome:"Limitação: sem grupo controle", v:["grupo controle","sem controle"], peso:2},
+  {nome:"Limitação: tratamentos combinados", v:["combinad"], peso:2},
+  {nome:"Limitação: sem antibiograma", v:["antibiograma"], peso:2},
+  {nome:"Não prova causa e efeito", v:["causa e efeito"], peso:2},
+  {nome:"'O quadro é compatível com'", v:["compativel"], peso:2},
+  {nome:"Justifica estudos controlados", v:["estudos controlados","estudo controlado"]},
+  {nome:"Conclusão: cortisol 31 em 30 dias", v:["31","trinta e um"]},
+  {nome:"Gestão curadora (pesca)", v:["curadora"]},
+  {nome:"Barreira, cortisol e luz funcionam juntos", v:["funcionam juntos","juntos"]},
+  {nome:"Menos antimicrobiano", v:["antimicrobiano","antibiotico"]},
+  {nome:"34 referências / QR codes", v:["34","trinta e quatro","qr","codigos de resposta"]},
+  {nome:"Agradecimento", v:["agradec","obrigad"]}
+ ]}
+];
+var ERROS_COMUNS = [
+ {v:["melanina"], msg:"Você disse 'melanina'. O certo é MELATONINA (vem da pineal, no escuro)."},
+ {v:["hematoma"], msg:"Você disse 'hematomas'. O certo é ÚLCERAS HEMORRÁGICAS."},
+ {v:["teleastase","teleostase","teleastas"], msg:"O certo é TELEÓSTEOS (peixes ósseos)."},
+ {v:["lisossoma","lisosoma"], msg:"O certo é LISOZIMA, com z (enzima de defesa)."},
+ {v:["barreira de imune"], msg:"Sem 'de': BARREIRA IMUNE."},
+ {v:["mais de 90 milhoes","900 milhoes","85 milhoes"], msg:"Aquicultura 2020 = 87,5 milhões de t (90,3 é a pesca de captura)."},
+ {v:["5000 lux","cinco mil lux"], msg:"A luz do caso é 500 lux, não 5000."},
+ {v:["12 por 12","doze por doze"], msg:"O fotoperíodo da conduta é 14 de luz e 10 de escuro."},
+ {v:["prova que","provam que","provou","comprova"], msg:"Não diga que o caso prova. Diga: 'o quadro é compatível com'."}
+];
+
+ERROS_COMUNS.push({v:["hpa","adrenal"], msg:"Em peixe o eixo é HPI (hipotálamo-hipófise-INTER-RENAL), não HPA/adrenal."});
+var CHAVE = "treinoDefesaTCC.v1";
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+function norm(s){ return " " + String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").replace(/\s+/g," ").trim() + " "; }
+function temVar(t, v){ var nv = norm(v).trim(); if(!nv) return false; if(/[0-9]$/.test(nv)) return t.indexOf(" " + nv + " ") >= 0; return t.indexOf(" " + nv) >= 0; }
+function fmt(s){ s = Math.max(0, Math.round(s)); var m = Math.floor(s/60), r = s%60; return m + ":" + (r<10?"0":"") + r; }
+function exemploDe(b, c){
+  var vs = c.v || [].concat.apply([], c.todos);
+  for (var i=0;i<b.roteiro.length;i++){
+    var frases = b.roteiro[i][1].split(/(?<=[.!?])\s+/);
+    for (var j=0;j<frases.length;j++){ var nf = norm(frases[j]); for (var k=0;k<vs.length;k++){ if (temVar(nf, vs[k])) return frases[j]; } }
+  }
+  return "";
+}
+function avaliar(texto, b){
+  var t = norm(texto), ac = [], fa = [], soma = 0, tot = 0;
+  b.conceitos.forEach(function(c){
+    var p = c.peso || 1; tot += p; var ok, faltou = [];
+    if (c.todos){ ok = true; c.todos.forEach(function(g){ var hit = g.some(function(v){ return temVar(t, v); }); if(!hit){ ok = false; faltou.push(g[0]); } }); }
+    else ok = c.v.some(function(v){ return temVar(t, v); });
+    if (ok){ soma += p; ac.push(c); }
+    else {
+      var vs = c.v || [].concat.apply([], c.todos);
+      var porque = c.todos ? "Faltou uma parte do conceito: " + faltou.join(", ") + "." : "Nenhuma forma aceita apareceu na fala.";
+      fa.push({conceito:c, porque:porque, aceitas:vs.slice(0,6), exemplo:exemploDe(b, c)});
+    }
+  });
+  var alertas = [];
+  ERROS_COMUNS.forEach(function(e){ if (e.v.some(function(v){ return temVar(t, v); })){ if (e.msg.indexOf("prova")>=0 && /nao (prova|comprova)/.test(t)) return; alertas.push(e.msg); } });
+  var palavras = t.trim() ? t.trim().split(" ").length : 0;
+  var nota = tot ? Math.round(soma/tot*100)/10 : 0;
+  return {nota:nota, acertos:ac, faltantes:fa, alertas:alertas, palavras:palavras, cobertura: Math.round(ac.length/b.conceitos.length*100), total:b.conceitos.length};
+}
+function estadoVazio(){ return {meta:{valor:8, travada:false, travadaEm:null}, tentativas:[]}; }
+function carregar(){
+  var raw = null;
+  try { raw = localStorage.getItem(CHAVE); } catch(e){ return estadoVazio(); }
+  if (!raw) return estadoVazio();
+  try {
+    var d = JSON.parse(raw);
+    if (!d || typeof d !== "object") throw new Error("formato");
+    var s = estadoVazio();
+    if (d.meta && typeof d.meta === "object"){ var mv = Number(d.meta.valor); if (isFinite(mv) && mv>=0 && mv<=10) s.meta.valor = mv; s.meta.travada = !!d.meta.travada; s.meta.travadaEm = d.meta.travadaEm || null; }
+    if (Array.isArray(d.tentativas)) s.tentativas = d.tentativas.filter(function(x){ return x && isFinite(Number(x.nota)) && isFinite(Number(x.bloco)); }).map(function(x){ return {bloco:Number(x.bloco), nota:Number(x.nota), tempo:Number(x.tempo)||0, alvo:Number(x.alvo)||0, data:String(x.data||""), resumo:String(x.resumo||"").slice(0,300), cobertura:Number(x.cobertura)||0, ppm:Number(x.ppm)||0}; });
+    if (s.tentativas.length) s.meta.travada = true;
+    return s;
+  } catch(e){
+    try { localStorage.setItem(CHAVE + ".corrompido." + Date.now(), raw); } catch(_){}
+    return estadoVazio();
+  }
+}
+function salvar(){ try { localStorage.setItem(CHAVE, JSON.stringify(ST)); return true; } catch(e){ aviso("Não consegui salvar no navegador (localStorage bloqueado)."); return false; } }
+function regressao(ys){ var n = ys.length; if (n<2) return null; var sx=0, sy=0, sxy=0, sxx=0; for (var i=0;i<n;i++){ sx+=i; sy+=ys[i]; sxy+=i*ys[i]; sxx+=i*i; } var den = n*sxx - sx*sx; var b = den ? (n*sxy - sx*sy)/den : 0; var a = (sy - b*sx)/n; return {a:a, b:b}; }
+function projecao(ys, meta){
+  if (!ys.length) return {txt:"Sem treinos ainda.", prox:null, faltam:null};
+  if (ys.length < 2) return {txt:"Faça mais 1 treino para calcular a projeção.", prox:null, faltam:null};
+  var r = regressao(ys), n = ys.length, prox = Math.max(0, Math.min(10, r.a + r.b*n));
+  var ult = ys.slice(-3), mu = ult.reduce(function(a,b){return a+b;},0)/ult.length;
+  if (mu >= meta) return {txt:"Meta atingida (média das últimas " + ult.length + ": " + mu.toFixed(1) + ").", prox:prox, faltam:0};
+  if (r.b <= 0.01) return {txt:"Tendência estável ou em queda (" + (r.b>=0?"+":"") + r.b.toFixed(2) + " por treino). Revise os conceitos faltantes.", prox:prox, faltam:null};
+  var k = Math.ceil((meta - r.a)/r.b) - (n-1); k = Math.max(1, k);
+  return {txt:"Tendência +" + r.b.toFixed(2) + " por treino. Projeção: meta em cerca de " + k + " treino(s).", prox:prox, faltam:k};
+}
+function estat(lista){
+  var ns = lista.map(function(x){ return x.nota; });
+  if (!ns.length) return {total:0, media:0, melhor:0, tempoMedio:0, evol:0};
+  var soma = ns.reduce(function(a,b){return a+b;},0);
+  var tm = lista.reduce(function(a,x){ return a + x.tempo; },0)/lista.length;
+  return {total:ns.length, media:soma/ns.length, melhor:Math.max.apply(null, ns), tempoMedio:tm, evol: ns[ns.length-1] - ns[0]};
+}
+
+var ST = carregar(), atual = 0, ultimaAval = null;
+var cron = {rodando:false, inicio:0, acum:0, id:null, aviso85:false, fim:false};
+function aviso(m){ var a = $("aviso"); a.textContent = m; a.hidden = false; clearTimeout(aviso._t); aviso._t = setTimeout(function(){ a.hidden = true; }, 4000); }
+function tempoAtual(){ return cron.acum + (cron.rodando ? (Date.now() - cron.inicio)/1000 : 0); }
+function alvo(){ var b = BLOCOS[atual]; return b.fim - b.ini; }
+function tick(){
+  var t = tempoAtual(), a = alvo(), p = t/a;
+  $("tempo").textContent = fmt(t) + " / " + fmt(a);
+  var barra = $("barra"); barra.style.width = Math.min(100, p*100) + "%";
+  var cls = p > 1 ? "ruim" : (p >= 0.85 ? "atencao" : "bom"); barra.className = "barra " + cls; $("tempo").className = "tempo " + cls;
+  if (cron.rodando && p >= 0.85 && !cron.aviso85 && p <= 1){ cron.aviso85 = true; vibrar("aviso", "Bloco " + BLOCOS[atual].n + ": faltam " + fmt(a - t)); }
+  if (cron.rodando && t >= a && !cron.fim){ cron.fim = true; vibrar("bloco", "Bloco " + BLOCOS[atual].n + ": tempo do bloco atingido"); }
+  $("alertaTempo").textContent = p > 1 ? ("Passou " + fmt(t - a) + " do alvo. Encurte este bloco.") : (p >= 0.85 ? "Faltam " + fmt(a - t) + ". Prepare o fechamento." : "");
+}
+function iniciar(){ if (cron.rodando) return; if (window.TCCAudio){ try { TCCAudio.keepAwake(); } catch(e){} } var tt = tempoAtual(); if (tt < alvo()*0.85) cron.aviso85 = false; if (tt < alvo()) cron.fim = false; cron.rodando = true; cron.inicio = Date.now(); cron.id = setInterval(tick, 250); tick(); }
+function pausar(){ if (!cron.rodando) return; cron.acum = tempoAtual(); cron.rodando = false; clearInterval(cron.id); tick(); if (window.TCCAudio){ try { TCCAudio.releaseAwake(); } catch(e){} } }
+function zerar(){ pausar(); cron.acum = 0; cron.aviso85 = false; cron.fim = false; tick(); }
+function setPainel(btn, painel, aberto, rotulo){ $(painel).hidden = !aberto; $(btn).setAttribute("aria-expanded", aberto ? "true" : "false"); $(btn).textContent = (aberto ? "Esconder " : "Mostrar ") + rotulo; }
+var PAINEIS = [["btnPontos","painelPontos","pontos-chave"],["btnRoteiro","painelRoteiro","roteiro"],["btnBanco","painelBanco","banco de conceitos"]];
+function fecharPaineis(){ PAINEIS.forEach(function(p){ setPainel(p[0], p[1], false, p[2]); }); }
+function renderBloco(){
+  var b = BLOCOS[atual];
+  $("blocoNum").textContent = "Bloco " + b.n + " de " + BLOCOS.length;
+  $("blocoTitulo").textContent = b.titulo;
+  $("blocoBanner").textContent = "Apontar no banner: " + b.banner;
+  $("blocoAlvo").textContent = "Tempo-alvo: " + fmt(b.fim - b.ini) + " (no ensaio de 13:14: " + fmt(b.ini) + " a " + fmt(b.fim) + ")";
+  $("painelPontos").innerHTML = "<ul>" + b.pontos.map(function(p){ return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>";
+  $("painelRoteiro").innerHTML = b.roteiro.map(function(r){ return "<p class='passo'>" + esc(r[0]) + "</p><p>" + esc(r[1]) + "</p>"; }).join("");
+  $("painelBanco").innerHTML = "<ol>" + b.conceitos.map(function(c){ var vs = c.v ? c.v.join(" | ") : c.todos.map(function(g){ return "(" + g.join(" | ") + ")"; }).join(" E "); return "<li><b>" + esc(c.nome) + "</b>" + ((c.peso||1)>1 ? " <span class='peso'>peso " + c.peso + "</span>" : "") + "<br><small>Aceita: " + esc(vs) + "</small></li>"; }).join("") + "</ol>";
+  fecharPaineis();
+  document.querySelectorAll("#listaBlocos button").forEach(function(el, i){ el.classList.toggle("ativo", i === atual); });
+  $("transcricao").value = ""; $("resultado").innerHTML = ""; $("btnRegistrar").disabled = true; ultimaAval = null;
+  var au = $("audioRev"); au.hidden = true; au.removeAttribute("src");
+  zerar(); renderStats();
+}
+function irPara(i){ cron.aviso85 = false; cron.fim = false; if (voz.ativa) pararGravacao(); atual = (i + BLOCOS.length) % BLOCOS.length; renderBloco(); }
+function renderNav(){
+  $("listaBlocos").innerHTML = BLOCOS.map(function(b, i){ var ts = ST.tentativas.filter(function(x){ return x.bloco === b.n; }); var m = ts.length ? Math.max.apply(null, ts.map(function(x){return x.nota;})).toFixed(1) : "–"; return "<button type='button' data-i='" + i + "'" + (i===atual?" class='ativo'":"") + "><span class='num'>" + b.n + "</span><span class='nm'>" + esc(b.titulo) + "</span><span class='best'>" + m + "</span></button>"; }).join("");
+  document.querySelectorAll("#listaBlocos button").forEach(function(el){ el.addEventListener("click", function(){ irPara(Number(el.getAttribute("data-i"))); }); });
+}
+var voz = {ativa:false, rec:null, base:"", final:"", mr:null, chunks:[], stream:null};
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function statusVoz(m, cls){ var s = $("statusVoz"); s.textContent = m; s.className = "status " + (cls||""); }
+function iniciarGravacao(){
+  if (voz.ativa) return;
+  voz.ativa = true; voz.base = $("transcricao").value ? $("transcricao").value.trim() + " " : ""; voz.final = "";
+  $("btnGravar").disabled = true; $("btnParar").disabled = false; iniciar();
+  if (window.TCCAudio) { try { TCCAudio.keepAwake(); } catch(e){} }
+  if (SR){
+    try {
+      var r = new SR(); r.lang = "pt-BR"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+      r.onresult = function(ev){ var interim = ""; for (var i = ev.resultIndex; i < ev.results.length; i++){ var tx = ev.results[i][0].transcript; if (ev.results[i].isFinal) voz.final += tx + " "; else interim += tx; } $("transcricao").value = voz.base + voz.final + interim; };
+      r.onerror = function(ev){ if (ev.error === "not-allowed" || ev.error === "service-not-allowed"){ statusVoz("Microfone bloqueado. Libere a permissão ou digite a fala na caixa.", "erro"); voz.rec = null; } else if (ev.error === "no-speech"){ statusVoz("Não ouvi nada. Continue falando...", "atencao"); } else if (ev.error === "network"){ statusVoz("A transcrição precisa de internet neste navegador. Digite a fala na caixa.", "erro"); voz.rec = null; } else statusVoz("Erro na transcrição: " + ev.error, "erro"); };
+      r.onend = function(){ if (voz.ativa && voz.rec === r){ try { r.start(); } catch(e){} } };
+      voz.rec = r; r.start(); statusVoz("Gravando e transcrevendo (pt-BR)...", "bom");
+    } catch(e){ voz.rec = null; statusVoz("Transcrição indisponível. Digite a fala na caixa.", "atencao"); }
+  } else statusVoz("Este navegador não tem transcrição de voz (use Chrome ou Edge). Digite ou cole a fala na caixa.", "atencao");
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder){
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+      if (!voz.ativa){ st.getTracks().forEach(function(t){ t.stop(); }); return; }
+      voz.stream = st; voz.chunks = [];
+      try { voz.mr = new MediaRecorder(st); } catch(e){ voz.mr = null; return; }
+      var mr = voz.mr;
+      mr.ondataavailable = function(e){ if (e.data && e.data.size) voz.chunks.push(e.data); };
+      mr.onstop = function(){ if (voz.chunks.length){ var blob = new Blob(voz.chunks, {type: mr.mimeType || "audio/webm"}); var au = $("audioRev"); au.src = URL.createObjectURL(blob); au.hidden = false; } st.getTracks().forEach(function(t){ t.stop(); }); voz.stream = null; };
+      mr.start();
+    }).catch(function(){ if (!SR) statusVoz("Sem microfone. Digite a fala na caixa e clique em Avaliar.", "atencao"); });
+  }
+}
+function pararGravacao(){
+  if (!voz.ativa) return;
+  voz.ativa = false; var r = voz.rec; voz.rec = null; if (r){ try { r.stop(); } catch(e){} }
+  if (voz.mr && voz.mr.state !== "inactive"){ try { voz.mr.stop(); } catch(e){} }
+  if (window.TCCAudio) { try { TCCAudio.releaseAwake(); } catch(e){} }
+  $("btnGravar").disabled = false; $("btnParar").disabled = true; pausar();
+  statusVoz("Gravação parada. Revise o texto e clique em Avaliar.", "");
+}
+
+function chips(arr, cls){ return arr.map(function(x){ return "<span class='chip " + cls + "'>" + esc(x) + "</span>"; }).join(" "); }
+function rodarAvaliacao(){
+  var txt = $("transcricao").value.trim();
+  if (!txt){ aviso("Fale ou digite a sua apresentação antes de avaliar."); return null; }
+  if (voz.ativa) pararGravacao();
+  var b = BLOCOS[atual], r = avaliar(txt, b), t = tempoAtual(), a = alvo();
+  r.tempo = t; r.ppm = t > 5 ? Math.round(r.palavras / (t/60)) : 0;
+  ultimaAval = r;
+  var cls = r.nota >= ST.meta.valor ? "bom" : (r.nota >= 6 ? "atencao" : "ruim");
+  var h = "<div class='nota " + cls + "'>Nota " + r.nota.toFixed(1) + " / 10</div>";
+  h += "<div class='cards'><div><b>" + r.cobertura + "%</b><span>cobertura de conceitos</span></div><div><b>" + r.acertos.length + "/" + r.total + "</b><span>conceitos ditos</span></div><div><b>" + r.palavras + "</b><span>palavras</span></div><div><b>" + (r.ppm || "–") + "</b><span>palavras/min</span></div><div><b>" + fmt(t) + "</b><span>tempo (alvo " + fmt(a) + ")</span></div></div>";
+  if (t > 5){ var dif = t - a; h += "<p class='" + (Math.abs(dif) <= a*0.15 ? "bom" : "atencao") + "'>" + (dif > 0 ? "Passou " + fmt(dif) + " do alvo." : "Ficou " + fmt(-dif) + " abaixo do alvo.") + "</p>"; }
+  if (r.alertas.length) h += "<h4>Palavras para corrigir</h4><ul class='alertas'>" + r.alertas.map(function(m){ return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>";
+  h += "<h4>Acertou (" + r.acertos.length + ")</h4><div>" + chips(r.acertos.map(function(c){ return c.nome; }), "ok") + "</div>";
+  if (r.faltantes.length){
+    h += "<h4>Faltou (" + r.faltantes.length + ") e por quê</h4><ul class='faltas'>" + r.faltantes.map(function(f){ return "<li><b>" + esc(f.conceito.nome) + "</b>" + ((f.conceito.peso||1)>1 ? " <span class='peso'>conceito-chave</span>" : "") + "<br>Por quê: " + esc(f.porque) + "<br>Formas aceitas: " + esc(f.aceitas.join(", ")) + (f.exemplo ? "<br>Como falar: <i>\"" + esc(f.exemplo) + "\"</i>" : "") + "</li>"; }).join("") + "</ul>";
+  } else h += "<p class='bom'>Todos os conceitos do bloco foram ditos.</p>";
+  $("resultado").innerHTML = h; $("btnRegistrar").disabled = false;
+  return r;
+}
+function registrar(){
+  if (!ultimaAval){ aviso("Avalie antes de registrar a nota."); return false; }
+  var b = BLOCOS[atual], r = ultimaAval;
+  ST.tentativas.push({bloco:b.n, nota:r.nota, tempo:Math.round(r.tempo), alvo:b.fim - b.ini, data:new Date().toISOString(), resumo:$("transcricao").value.trim().slice(0,300), cobertura:r.cobertura, ppm:r.ppm});
+  if (!ST.meta.travada){ ST.meta.travada = true; ST.meta.travadaEm = new Date().toISOString(); }
+  salvar(); ultimaAval = null; $("btnRegistrar").disabled = true;
+  renderNav(); renderStats(); aviso("Nota " + r.nota.toFixed(1) + " registrada no bloco " + b.n + ".");
+  return true;
+}
+function renderMeta(){
+  var inp = $("metaInput"); inp.value = ST.meta.valor; inp.disabled = ST.meta.travada;
+  $("seloMeta").hidden = !ST.meta.travada;
+  $("seloMeta").textContent = "Meta travada" + (ST.meta.travadaEm ? " em " + new Date(ST.meta.travadaEm).toLocaleDateString("pt-BR") : "");
+}
+function cardsHtml(e, p){
+  return "<div class='cards'><div><b>" + e.total + "</b><span>treinos</span></div><div><b>" + (e.total ? e.media.toFixed(1) : "–") + "</b><span>média</span></div><div><b>" + (e.total ? e.melhor.toFixed(1) : "–") + "</b><span>melhor</span></div><div><b>" + (e.total ? fmt(e.tempoMedio) : "–") + "</b><span>tempo médio</span></div><div><b>" + (e.total > 1 ? (e.evol >= 0 ? "+" : "") + e.evol.toFixed(1) : "–") + "</b><span>evolução</span></div><div><b>" + (p.prox != null ? p.prox.toFixed(1) : "–") + "</b><span>nota projetada</span></div></div><p class='proj'>" + esc(p.txt) + "</p>";
+}
+function notaGeral(){ var ult = {}; ST.tentativas.forEach(function(x){ ult[x.bloco] = x.nota; }); var ks = Object.keys(ult); if (!ks.length) return null; return {valor: ks.reduce(function(a,k){ return a + ult[k]; },0)/ks.length, blocos: ks.length}; }
+function renderStats(){
+  renderMeta();
+  var meta = ST.meta.valor, todas = ST.tentativas, b = BLOCOS[atual];
+  var doBloco = todas.filter(function(x){ return x.bloco === b.n; });
+  var g = notaGeral();
+  $("notaGeral").textContent = g ? g.valor.toFixed(1) + " (última nota de " + g.blocos + " de " + BLOCOS.length + " blocos)" : "–";
+  $("stats").innerHTML = cardsHtml(estat(todas), projecao(todas.map(function(x){ return x.nota; }), meta));
+  $("statsBloco").innerHTML = "<h4>Bloco " + b.n + "</h4>" + cardsHtml(estat(doBloco), projecao(doBloco.map(function(x){ return x.nota; }), meta));
+  $("historico").innerHTML = todas.slice(-12).reverse().map(function(x){ var d = new Date(x.data); return "<tr><td>" + (isNaN(d) ? "" : d.toLocaleString("pt-BR")) + "</td><td>" + x.bloco + "</td><td>" + x.nota.toFixed(1) + "</td><td>" + fmt(x.tempo) + " / " + fmt(x.alvo) + "</td><td>" + esc(x.resumo.slice(0,60)) + "</td></tr>"; }).join("") || "<tr><td colspan='5'>Sem treinos registrados.</td></tr>";
+  desenharGrafico(todas.map(function(x){ return x.nota; }), meta);
+}
+function desenharGrafico(ys, meta){
+  var c = $("grafico"); if (!c.getContext) return; var ctx = c.getContext("2d"), W = c.width, H = c.height;
+  ctx.clearRect(0,0,W,H); ctx.strokeStyle = "#334"; ctx.lineWidth = 1; ctx.strokeRect(0.5,0.5,W-1,H-1);
+  var y = function(v){ return H - 8 - v/10*(H-16); };
+  ctx.strokeStyle = "#f5b942"; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.moveTo(0, y(meta)); ctx.lineTo(W, y(meta)); ctx.stroke(); ctx.setLineDash([]);
+  if (!ys.length) return; var n = ys.length, x = function(i){ return n === 1 ? W/2 : 10 + i*(W-20)/(n-1); };
+  ctx.strokeStyle = "#4fd18b"; ctx.lineWidth = 2; ctx.beginPath(); ys.forEach(function(v,i){ if (i) ctx.lineTo(x(i), y(v)); else ctx.moveTo(x(i), y(v)); }); ctx.stroke();
+  ctx.fillStyle = "#4fd18b"; ys.forEach(function(v,i){ ctx.beginPath(); ctx.arc(x(i), y(v), 3, 0, 7); ctx.fill(); });
+}
+function emTelaCheia(){ return !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("pseudo-fs"); }
+function atualizarFS(){ $("btnTelaCheia").textContent = emTelaCheia() ? "Sair da tela cheia" : "Tela cheia"; $("btnTelaCheia").setAttribute("aria-pressed", emTelaCheia() ? "true" : "false"); }
+function alternarTelaCheia(){
+  var d = document, el = d.documentElement;
+  if (d.body.classList.contains("pseudo-fs")){ d.body.classList.remove("pseudo-fs"); atualizarFS(); return; }
+  if (d.fullscreenElement || d.webkitFullscreenElement){ var ex = d.exitFullscreen || d.webkitExitFullscreen; try { var pr = ex.call(d); if (pr && pr.catch) pr.catch(function(){}); } catch(e){} return; }
+  var req = el.requestFullscreen || el.webkitRequestFullscreen;
+  var fallback = function(){ d.body.classList.add("pseudo-fs"); atualizarFS(); };
+  if (!req){ fallback(); return; }
+  try { var p = req.call(el); if (p && p.then) p.then(atualizarFS).catch(fallback); else setTimeout(function(){ if (!emTelaCheia()) fallback(); }, 300); } catch(e){ fallback(); }
+}
+var PADROES_VIB = {
+  lap:[200],
+  aviso:[300,100,300],
+  corte_leve:[300,100,300],
+  corte_medio:[450,110,450,110,550],
+  corte_alto:[600,120,600,120,750],
+  penultimo:[750,120,750,120,900,120,900],
+  tempo60:[350,120,350,120,350],
+  tempo30:[450,100,450,100,450,100,450],
+  bloco:[500,120,500,120,700],
+  corte:[500,120,500,120,700],
+  fim:[1000,140,1000,140,1200,140,1500],
+  teste:[500,120,500,120,700]
+};
+var vibLog = [];
+function iosHaptic(vezes){
+  var lab = $("iosSwitchLabel"); if (!lab) return;
+  for (var k = 0; k < vezes; k++){ (function(d){ setTimeout(function(){ try { lab.click(); } catch(e){} }, d); })(k*150); }
+}
+function pulsoVisual(tipo){
+  var el = $("pulsoVib"); if (!el) return;
+  var critico = (tipo === "fim" || tipo === "penultimo" || tipo === "tempo30");
+  el.classList.remove("on"); el.classList.toggle("fim", critico); void el.offsetWidth; el.classList.add("on");
+  setTimeout(function(){ el.classList.remove("on"); }, tipo === "fim" ? 4500 : (critico ? 3200 : 2000));
+}
+function vibrar(tipo, msg){
+  var padrao = PADROES_VIB[tipo] || PADROES_VIB.bloco;
+  var ok = false;
+  try { if (typeof navigator.vibrate === "function") ok = navigator.vibrate(padrao) === true; } catch(e){}
+  var nIos = tipo === "fim" ? 7 : (tipo === "penultimo" ? 5 : (tipo === "tempo30" ? 4 : 3));
+  iosHaptic(nIos);
+  pulsoVisual(tipo);
+  vibLog.push({tipo:tipo, padrao:padrao.slice(), suportado:ok, em:Date.now()});
+  if (msg) aviso(msg + (ok ? " · vibrou" : ""));
+  return ok;
+}
+function init(){
+  renderNav();
+  PAINEIS.forEach(function(p){ $(p[0]).addEventListener("click", function(){ setPainel(p[0], p[1], $(p[1]).hidden, p[2]); }); });
+  $("btnIniciar").addEventListener("click", iniciar); $("btnPausar").addEventListener("click", pausar); $("btnZerar").addEventListener("click", zerar);
+  $("btnGravar").addEventListener("click", iniciarGravacao); $("btnParar").addEventListener("click", pararGravacao);
+  $("btnAvaliar").addEventListener("click", rodarAvaliacao); $("btnRegistrar").addEventListener("click", registrar);
+  $("btnAnt").addEventListener("click", function(){ irPara(atual-1); }); $("btnProx").addEventListener("click", function(){ irPara(atual+1); });
+  $("btnTelaCheia").addEventListener("click", alternarTelaCheia);
+  document.addEventListener("fullscreenchange", atualizarFS); document.addEventListener("webkitfullscreenchange", atualizarFS);
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && document.body.classList.contains("pseudo-fs")){ document.body.classList.remove("pseudo-fs"); atualizarFS(); } });
+  $("metaInput").addEventListener("change", function(){ if (ST.meta.travada){ renderMeta(); return; } var v = Number(String(this.value).replace(",", ".")); if (!isFinite(v) || v < 0 || v > 10){ aviso("Meta deve ser de 0 a 10."); renderMeta(); return; } ST.meta.valor = Math.round(v*10)/10; salvar(); renderStats(); });
+  $("btnExportar").addEventListener("click", function(){ var blob = new Blob([JSON.stringify(ST, null, 2)], {type:"application/json"}); var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "treino_defesa_dados.json"; document.body.appendChild(a); a.click(); a.remove(); });
+  if (!SR) statusVoz("Sem transcrição neste navegador (use Chrome ou Edge). Você pode digitar a fala.", "atencao");
+  renderBloco(); atualizarFS();
+}
+window.TreinoApp = {BLOCOS:BLOCOS, avaliar:avaliar, norm:norm, estado:function(){ return ST; }, irPara:irPara, atual:function(){ return atual; }, rodarAvaliacao:rodarAvaliacao, registrar:registrar, projecao:projecao, CHAVE:CHAVE, vibrar:vibrar, vibLog:function(){ return vibLog; }};
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+
+</script>
+<script>
+// Banco interno 100% offline de oratória, cadência e recuperação sob pressão (oculto por padrão)
+window.TCCOratoria = {
+  transicoes: [
+    { de: 1, para: 2, corte: "1:00", frase: "Feito esse panorama, passo ao contexto global de aquicultura e pesca que sustenta o trabalho." },
+    { de: 2, para: 3, corte: "2:15", frase: "Diante desse peso produtivo e sanitário, apresento agora o objetivo central do estudo." },
+    { de: 3, para: 4, corte: "3:30", frase: "Com o objetivo definido, trago o relato de caso que ilustra esses eixos na prática clínica." },
+    { de: 4, para: 5, corte: "5:30", frase: "A partir do quadro clínico observado, vamos aos exames e aos dados objetivos obtidos." },
+    { de: 5, para: 6, corte: "8:00", frase: "Esses achados laboratoriais conectam-se diretamente à cadeia fisiopatogênica e às barreiras imunes." },
+    { de: 6, para: 7, corte: "10:30", frase: "Compreendida a cadeia de resposta ao estresse, passo à discussão crítica com a literatura." },
+    { de: 7, para: 8, corte: "12:30", frase: "Sintetizando o que a literatura e os dados mostram, encerro com as conclusões práticas." },
+    { de: 8, para: 0, corte: "13:30", frase: "Com isso, concluo a apresentação e fico à disposição da banca para arguição." }
+  ],
+  recuperacao: [
+    { situacao: "Deu branco na transição", resposta: "Retome o eixo central: cortisol, fotoperíodo e barreira imune, e passe direto ao próximo bloco." },
+    { situacao: "Pergunta fora do escopo", resposta: "Esse ponto não foi dosado neste recorte; o estudo concentrou-se nos eixos avaliados e fica como perspectiva futura." },
+    { situacao: "Cobrança de limitação (ex.: sem antibiograma / melatonina)", resposta: "Reconheço a limitação metodológica com transparência; por isso a interpretação foi mantida dentro dos parâmetros efetivamente mensurados." },
+    { situacao: "Banca interrompeu no meio", resposta: "Excelente ponto — respondo em uma frase objetiva agora e retomo o fio do raciocínio em seguida." },
+    { situacao: "Fala acelerada / nervosismo", resposta: "Pausa de 2 segundos, expire fundo, apoie o olhar no banner e reduza 20% a velocidade na próxima frase." },
+    { situacao: "Dúvida sobre número exato", resposta: "Prefiro confirmar o valor exato no Quadro 1 / Banner A0 para manter precisão técnica." }
+  ],
+  cadenciaCortes: [
+    { tempo: "1:00–3:30", fase: "Abertura, Introdução e Objetivo", lembrete: "Ritmo firme e claro; não estender contexto além de 3:30." },
+    { tempo: "5:30–10:30", fase: "Relato, Exames e Cadeia", lembrete: "Coração técnico da defesa; conecte cada dado ao eixo cortisol-imunidade." },
+    { tempo: "12:30", fase: "Fim da Discussão", lembrete: "Fechar comparações agora; preparar entrada imediata na Conclusão." },
+    { tempo: "13:00", fase: "Alerta forte (reta final)", lembrete: "Cortar exemplos extras; ir direto às 2–3 mensagens finais da Conclusão." },
+    { tempo: "13:30", fase: "Fim previsto da Conclusão", lembrete: "Encerrar frase atual e agradecer à banca; sobra 1:30 de margem segura." },
+    { tempo: "14:00", fase: "Falta 1 minuto", lembrete: "Apenas síntese final em 2 frases; não abrir tema novo." },
+    { tempo: "14:30", fase: "Faltam 30 segundos", lembrete: "Última frase + agradecimento imediato à banca." },
+    { tempo: "15:00", fase: "Tempo máximo (vibração máxima)", lembrete: "Parar na hora: 'Muito obrigado, fico à disposição da banca.'" }
+  ]
+};
+
+// Modulo 100% offline para expandir o banco interno do Treino de Defesa TCC (sem alterar layout)
+window.TCCBancoExtra = (function () {
+  var SINONIMOS_VOZ = {
+    "lisossoma": "lisozima",
+    "lisosoma": "lisozima",
+    "melanina": "melatonina",
+    "hpa": "hpi",
+    "eixo hpa": "eixo hpi",
+    "teleosteus": "teleosteos",
+    "teleostio": "teleosteos",
+    "aeromona": "aeromonas",
+    "alostasia": "alostase",
+    "crono manejo": "cronomanejo",
+    "senciensia": "senciencia",
+    "ceua 73": "ceua 73a 2026"
+  };
+
+  var GLOSSARIO_OFFLINE = [
+    { termo: "Alostase", def: "Ajuste fisiológico normal: o peixe libera cortisol diante do estímulo, resolve e volta ao basal." },
+    { termo: "Sobrecarga alostática", def: "Estímulo contínuo sem pausa (gerador ligado meses): cortisol crônico leva a imunossupressão e doença." },
+    { termo: "Eixo HPI", def: "Hipotálamo-hipófise-inter-renal em peixes teleósteos (nunca chamar de HPA/adrenal)." },
+    { termo: "Melatonina", def: "Hormônio produzido pela glândula pineal no escuro; sinaliza descanso e restauração imune." },
+    { termo: "Lisozima", def: "Enzima de defesa inata (com z, nunca lisossoma); no caso caiu 73% abaixo do limite inferior (12 vs 45)." },
+    { termo: "Trombocitopenia", def: "Queda de trombócitos; no caso 28 mil contra mínimo de 70 mil (-60%)." },
+    { termo: "Cronomanejo", def: "Ajuste da rotina ao relógio da tilápia: ração nas 6 h após amanhecer, manejo/vacinação início da tarde, escuro contínuo à noite." },
+    { termo: "Gestão curadora", def: "Uso de tecnologia com controle humano na pesca para reduzir sofrimento e estresse (Soetaert et al., 2015)." },
+    { termo: "CEUA 73A/2026", def: "Parecer de aprovação ética da CEUA datado de 04/12/2026." }
+  ];
+
+  var PERGUNTAS_BANCA_EXTRA = [
+    {
+      cat: "Manejo",
+      dif: "base",
+      q: "O que é crononutrição e como foi aplicada no caso?",
+      r: "É ajustar a hora da alimentação ao ritmo do animal. No caso, ração nas 6 h após o amanhecer, na fase clara, quando a resposta imune e o aproveitamento são melhores (Morales-Lange et al., 2025).",
+      n: "Citar a janela de 6 h após o amanhecer e Morales-Lange et al., 2025."
+    },
+    {
+      cat: "Metodologia",
+      dif: "pegadinha",
+      q: "O caso clínico prova que a luz 24 horas causou a infecção?",
+      r: "Não. Por ser um relato de caso sem grupo controle e sem dosagem de melatonina, o estudo não prova causalidade. O correto é afirmar que o quadro clínico e laboratorial é compatível com sobrecarga alostática e que a melhora coincidiu com a correção do fotoperíodo para 14/10 e do manejo.",
+      n: "Nunca usar 'provou', 'comprovou' ou 'causou diretamente'."
+    },
+    {
+      cat: "Metodologia",
+      dif: "media",
+      q: "Quais foram as principais limitações diagnósticas do relato de caso?",
+      r: "Não houve dosagem sérica de melatonina (a supressão é esperada pela literatura sob luz 24 h) e não houve antibiograma no caso, o que reforça a importância de prevenção pelo manejo em vez de depender só de antimicrobianos.",
+      n: "Não inventar resultado de melatonina nem de antibiograma."
+    },
+    {
+      cat: "Exames",
+      dif: "base",
+      q: "Por que você citou 87,5 milhões e 90,3 milhões na introdução?",
+      r: "São os dados da FAO (2022) referentes a 2020: 87,5 milhões de toneladas na aquicultura e 90,3 milhões na pesca extrativa. Mostram que a produção em escala exige respeitar os limites fisiológicos do peixe.",
+      n: "Nunca dizer 'mais de 90 milhões' para a aquicultura."
+    },
+    {
+      cat: "Fisiopatogenia",
+      dif: "media",
+      q: "Qual a diferença entre o eixo do estresse em mamíferos e em teleósteos?",
+      r: "Em mamíferos é o eixo HPA (adrenal). Em peixes teleósteos é o eixo HPI (hipotálamo-hipófise-inter-renal), onde o tecido inter-renal secreta cortisol.",
+      n: "Nunca falar glândula adrenal ou eixo HPA para peixe."
+    },
+    {
+      cat: "Manejo",
+      dif: "pegadinha",
+      q: "Por que alimentar tilápia à noite prejudica tanto o tanque quanto o peixe?",
+      r: "A tilápia é ectotérmica e diurna. Ração à noite piora a conversão alimentar e gera sobra de matéria orgânica e nitrogênio tóxico na água, somando estresse ambiental ao fisiológico.",
+      n: "Não dizer que o horário da ração é indiferente."
+    },
+    {
+      cat: "Pesca/Ética",
+      dif: "media",
+      q: "Como o eixo 3 (pesca de arrasto) se conecta aos eixos 1 e 2 da aquicultura?",
+      r: "Pela mesma fisiologia do estresse: na pesca de arrasto o cortisol sobe de 10 a 100 vezes o basal (Cook et al., 2018). A gestão curadora (Soetaert et al., 2015) aplica a lógica de reduzir sobrecarga e sofrimento também fora do tanque.",
+      n: "Não desconectar a pesca de arrasto do eixo do cortisol."
+    }
+  ];
+
+  function normalizarFala(texto) {
+    var t = String(texto || "").toLowerCase();
+    Object.keys(SINONIMOS_VOZ).forEach(function (k) {
+      t = t.split(k).join(SINONIMOS_VOZ[k]);
+    });
+    return t;
+  }
+
+  function exportarBackupCompleto() {
+    var dados = {
+      versao: "tcc-offline-v2",
+      exportadoEm: new Date().toISOString(),
+      treino: JSON.parse(localStorage.getItem("treinoDefesaTCC.v1") || "{}"),
+      banca: JSON.parse(localStorage.getItem("treinoDefesaTCC.banca.v1") || "{}")
+    };
+    return JSON.stringify(dados, null, 2);
+  }
+
+  function importarBackupCompleto(jsonStr) {
+    var d = JSON.parse(jsonStr);
+    if (!d || typeof d !== "object") throw new Error("Backup invalido");
+    if (d.treino && typeof d.treino === "object") localStorage.setItem("treinoDefesaTCC.v1", JSON.stringify(d.treino));
+    if (d.banca && typeof d.banca === "object") localStorage.setItem("treinoDefesaTCC.banca.v1", JSON.stringify(d.banca));
+    return true;
+  }
+
+  function criarSimuladoOffline(qtdBanca) {
+    var n = Math.max(1, Math.min(PERGUNTAS_BANCA_EXTRA.length, qtdBanca || 5));
+    var pool = PERGUNTAS_BANCA_EXTRA.slice().sort(function () { return Math.random() - 0.5; });
+    return {
+      etapa: "apresentacao_15min",
+      metaSeg: 900,
+      perguntasBanca: pool.slice(0, n),
+      respondidas: 0
+    };
+  }
+
+  return {
+    SINONIMOS_VOZ: SINONIMOS_VOZ,
+    GLOSSARIO_OFFLINE: GLOSSARIO_OFFLINE,
+    PERGUNTAS_BANCA_EXTRA: PERGUNTAS_BANCA_EXTRA,
+    normalizarFala: normalizarFala,
+    exportarBackupCompleto: exportarBackupCompleto,
+    importarBackupCompleto: importarBackupCompleto,
+    criarSimuladoOffline: criarSimuladoOffline
+  };
+})();
+
+window.TCCBaseFactual = {"meta":{"titulo":"Cortisol, fotoperíodo e barreira imune: eixos da sanidade de teleósteos em aquicultura e pesca","autor":"Lucas Yuri Solano","curso":"Medicina Veterinária (10º semestre) — Faculdade Anclivepa, 2026","orientadora":"Profa. Me. Diana Meira de Almeida Tiossi","coorientador":"Prof. Dr. Carlos Eduardo Malavasi Bruno","ceua":"Parecer 73A/2026 (04/12/2026)","formato":"Banner A0 (layout UNI-A), 12 a 15 min (roteiro 1.320 palavras, ensaio 13:14)","metodo":"Revisão integrativa (PubMed, Web of Science, Scopus, 2010–2025) + relato de caso ilustrativo em tilápia-do-Nilo (Oreochromis niloticus)","total_referencias":34},"fao_2022":{"aquicultura_2020_mi_t":87.5,"pesca_captura_2020_mi_t":90.3,"alerta_banner":"Banner diz 'mais de 90 milhões' para aquicultura (impreciso); na fala usar 87,5 milhões (aquicultura) vs 90,3 milhões (pesca de captura), FAO SOFIA 2022."},"caso_clinico":{"natureza":"Caso ilustrativo construído a partir de parâmetros fisiológicos e clínicos da literatura para tilápia-do-Nilo sob fotoperíodo constante (não afirmar causa e efeito; usar 'o quadro é compatível com')","plantel":"Tilápia-do-Nilo, 12 tanques de 500 m², densidade 5 kg/m²","exposicao":"LED branco 500 lux, 24h/dia por 8 meses","sinais":"A partir do 6º mês: úlceras hemorrágicas, letargia, conversão alimentar de 1,4 para 2,1 (+50% ração/kg)","diagnostico":"Imunossupressão por estresse crônico com infecção por Aeromonas hydrophila","mortalidade_grafico2":{"antes":"0,3%/mês","apos_6_meses":"2,1%/mês","aos_30_dias_tratamento":"0,4%/mês","obito_acumulado":"23% do plantel"},"conduta":["Fotoperíodo 14h luz : 10h escuro","Banhos de NaCl 0,5% por 10 dias","Florfenicol 15 mg/kg/dia por 10 dias","Ração nas 6h após o amanhecer (cronomanejo)","Vitamina C e beta-glucanos"],"desfecho_60_dias":"Exames normais e nenhuma úlcera nova"},"quadro_1_exames_n10":[{"parametro":"Cortisol","caso":"78 ng/mL","referencia":"10 a 25 ng/mL","desvio_grafico1":"+212%","aos_30_dias":"31 ng/mL (+24% acima do limite)"},{"parametro":"Glicose","caso":"189 mg/dL","referencia":"60 a 120 mg/dL","desvio_grafico1":"+58%","aos_30_dias":"104 mg/dL (normal)"},{"parametro":"Triglicerídeos","caso":"312 mg/dL","referencia":"80 a 180 mg/dL","desvio_grafico1":"+73%","aos_30_dias":"n.d. (não dosado)"},{"parametro":"Colesterol total","caso":"248 mg/dL","referencia":"100 a 160 mg/dL","desvio_grafico1":"+55%","aos_30_dias":"n.d. (não dosado)"},{"parametro":"Trombócitos","caso":"28.000/µL","referencia":"70.000 a 150.000/µL","desvio_grafico1":"-60%","aos_30_dias":"n.d. (não dosado)"},{"parametro":"Lisozima sérica","caso":"12 U/mL","referencia":"45 a 90 U/mL","desvio_grafico1":"-73% (27% do limite inferior)","aos_30_dias":"38 U/mL (-16% abaixo do limite)"}],"formula_grafico_1":"Desvio = (valor - limite da faixa de referência) / limite","cadeia_fisiopatogenica_8_caixas":["1. Ambiente: luz constante (LED 500 lux, 24h)","2. Pineal: sem fase escura, espera-se supressão do pico noturno de melatonina (não dosada)","3. Eixo HPI (hipotálamo-hipófise-inter-renal): cortisol sustentado em 78 ng/mL","4. Metabolismo: hiperglicemia (189 mg/dL) e dislipidemia (triglicerídeos 312, colesterol 248)","5. Hemostasia: trombocitopenia (28.000/µL)","6. Imunidade: lisozima em queda (12 U/mL)","7. Patógeno: Aeromonas hydrophila coloniza as úlceras","8. Desfecho: doença ulcerativa, óbito acumulado de 23% do plantel"],"pesca_arrasto_eixo3":{"cortisol":"10 a 100 vezes o valor basal (Cook et al., 2018)","gestao_curadora":"Tecnologia com controle humano para reduzir sofrimento (Soetaert et al., 2015); exemplos só para banca (fora da fala): eletrotrawls, grades seletivas, eDNA"},"limitacoes":["Caso único","Sem grupo controle","Tratamentos combinados (não separa efeito da luz vs antibiótico)","Sem antibiograma (florfenicol empírico)","Melatonina não dosada (supressão esperada pela literatura)","Triglicerídeos, colesterol e trombócitos não dosados aos 30 dias (n.d.)","Fonte dos valores de referência do Quadro 1 não aparece no banner (conferir no TCC; se não lembrar, citar literatura de referência como Hrubec & Smith, 2010 ou Tavares-Dias & Moraes, 2004)"],"referencias_principais":["FAO (SOFIA, 2022) — 87,5M aquicultura vs 90,3M pesca","Sveen et al. (2020) — pele sem queratina, muco, SALT/GIALT/GALT, Aeromonas e Saprolegnia","Moreira et al. (2021) — cortisol crônico, hiperglicemia, dislipidemia, imunossupressão","Lazado et al. (2016) — luz constante desorganiza melatonina e ritmos imunes","Cook et al. (2018) — cortisol 10 a 100x na pesca de arrasto","Soetaert et al. (2015) — gestão curadora na pesca","Ellison et al. (2021) — queda de lisozima sob estresse/luz","Almeida (2014) e Chen & Luo (2022) — perfil cortisol/glicose/lipídios em tilápia","Mazur et al. (2023) e Morales-Lange et al. (2025) — fotoperíodo 14L:10E e ração diurna"],"proibicoes_fala":["Nunca dizer que o caso 'prova' causa e efeito; usar 'o quadro é compatível com'","Não usar dados do vídeo rosa do Gemini (90M t, 5000 lux, 12h/12h — errados)","Fora da fala de 13 min (só se banca perguntar): tubarão-azul, ômicas, genes do relógio, comparação com boi, Vibrio, eletrotrawls, eDNA"]};
+
+</script>
+<script>
+(function(){
+var PERGUNTAS = [
+{q:"Por que você falou 'compatível com' e não 'prova que'?",
+ r:"Porque é um relato de caso único, sem grupo controle. Ele mostra uma associação plausível entre luz constante, cortisol alto, imunossupressão e infecção, mas não prova causa e efeito. Por isso digo que o quadro é compatível com isso e que o caso justifica estudos controlados.",
+ n:"Nunca dizer 'prova que', 'provam que', 'provou' ou 'comprova'. Dizer sempre 'o quadro é compatível com'."},
+{q:"Vocês dosaram melatonina?",
+ r:"Não. A melatonina não foi dosada neste caso. Como não havia fase escura, com LED de 500 lux ligado 24 horas, espera-se que a pineal não produza o pico noturno de melatonina. É uma inferência, e eu a apresento como tal.",
+ n:"Não dizer que a melatonina estava baixa como se fosse medida. Dizer 'espera-se' e 'não foi dosada'. E nunca dizer 'melanina': o certo é MELATONINA."},
+{q:"Por que usou eixo HPI e não HPA?",
+ r:"Porque em peixes o eixo do estresse é o hipotálamo-hipófise-inter-renal (HPI). O CRH do hipotálamo estimula a hipófise a liberar ACTH, e o ACTH age nas células inter-renais, espalhadas no rim anterior (cefálico), que produzem o cortisol. Elas têm função parecida, mas não formam uma glândula separada como a adrenal nos mamíferos.",
+ n:"Nunca dizer 'HPA' nem 'adrenal' para peixe. O certo é HPI, com INTER-RENAL."},
+{q:"No banner está 'mais de 90 milhões'. Qual é o número exato da FAO 2020?",
+ r:"Segundo a FAO (2022), em 2020 a aquicultura produziu 87,5 milhões de toneladas. Os 90,3 milhões são da pesca extrativa (captura). Então, para a aquicultura, o número correto é 87,5 milhões de toneladas.",
+ n:"Nunca dizer 'mais de 90 milhões' para aquicultura. 90,3 é a pesca de captura; aquicultura é 87,5. Evitar também '85 milhões'."},
+{q:"Sem antibiograma e sem grupo controle, qual é a validade do caso?",
+ r:"A validade é limitada, e eu assumo isso como limitação: foi conduta empírica, pela mortalidade e pelas úlceras, em caso único, sem grupo controle e com tratamentos combinados; o ideal é cultura e antibiograma da Aeromonas antes ou junto com o início do tratamento. O caso não prova causa e efeito. Ele ilustra como os eixos 1 e 2 aparecem juntos e justifica estudos controlados.",
+ n:"Não defender o caso como prova. Listar as 4 limitações antes que a banca liste. Nunca dizer 'prova que'."},
+{q:"Por que a conduta combinou fotoperíodo 14L:10E, NaCl 0,5%, florfenicol, vitamina C e beta-glucanos?",
+ r:"Porque a conduta tratou a causa e a infecção ao mesmo tempo. O fotoperíodo de 14 horas de luz e 10 de escuro devolveu a fase escura. O florfenicol (15 mg/kg/dia por 10 dias) tratou a infecção por Aeromonas hydrophila, os banhos de NaCl a 0,5% por 10 dias deram suporte, e a vitamina C e os beta-glucanos apoiaram a imunidade. Também reconheço que combinar tratamentos impede separar o efeito de cada um.",
+ n:"Não dizer '12 por 12': o fotoperíodo é 14 de luz e 10 de escuro. Não atribuir a melhora a um único tratamento."},
+{q:"Como explicar trombócitos em 28 mil/µL (-60%) e lisozima em 12 U/mL (-73%, ou 27% do limite inferior)?",
+ r:"O desvio é (valor menos limite) dividido pelo limite. Trombócitos: 28 mil contra o mínimo de 70 mil dá -60%. Lisozima: 12 contra o limite inferior de 45 dá -73%, ou seja, 12 é 27% do limite inferior. Trombocitopenia e lisozima baixa são coerentes com imunossupressão por estresse crônico.",
+ n:"Não dizer 'lisossoma': o certo é LISOZIMA, com z. Não confundir -73% (queda) com 27% (o que sobrou do limite inferior)."},
+{q:"Qual é o papel da gestão curadora na pesca de arrasto (Soetaert 2015 e Cook 2018)?",
+ r:"É o eixo 3. Cook e colaboradores (2018) descrevem que o arrasto eleva o cortisol de 10 a 100 vezes o basal, e há a discussão sobre senciência dos peixes. Soetaert e colaboradores (2015) embasam a gestão curadora. Na conclusão, defendo a gestão curadora na pesca: a mesma lógica de proteger barreira, cortisol e luz, com menos antimicrobiano.",
+ n:"Citar os dois autores com o ano certo (Soetaert 2015 e Cook 2018). Não trocar o eixo 3 (arrasto e bem-estar) pelos eixos 1 e 2."},
+{q:"Qual é o impacto do horário da ração nas 6 horas após o amanhecer (cronomanejo)?",
+ r:"A tilápia é ectotérmica e diurna. Alimentar nas 6 horas após o amanhecer respeita o relógio do peixe. A ração à noite piora a conversão alimentar e deixa sobra de nitrogênio tóxico. No cronomanejo, a vacinação e o manejo ficam no início da tarde, e à noite o escuro é contínuo. No caso, a melhora coincidiu com fotoperíodo 14/10 e ração diurna.",
+ n:"Dizer 'coincide com', não 'causou'. Não dizer que a ração à noite é neutra."},
+{q:"De onde vieram os peixes da necropsia e por que houve dispensa da CEUA?",
+ r:"Vieram já mortos do Mercado de Peixes de Santos (fornecedor Edson), que não é a piscicultura do relato. Fiz necropsia e coleta de tecidos. Não houve experimento com animal vivo, e por isso pedi dispensa à CEUA (Parecer 73A/2026, de 04/12/2026).",
+ n:"Dizer o número e a data exatos: Parecer 73A/2026, de 04/12/2026. Não improvisar outro número."},
+{q:"Como foi feita a revisão e qual é o método do trabalho?",
+ r:"É uma revisão integrativa nas bases PubMed, Web of Science e Scopus, de 2010 a 2025, somada a um relato de caso de luz constante em tilápia-do-Nilo, onde os eixos 1 e 2 aparecem juntos. As 34 referências estão nos 2 QR codes.",
+ n:"Não chamar de revisão sistemática nem de metanálise. É revisão integrativa mais relato de caso."},
+{q:"Quais são os três eixos do trabalho e como eles se conectam?",
+ r:"Eixo 1, barreira física: pele, muco e brânquias. Eixo 2, neuroendócrino: cortisol e melatonina, regulados pela luz. Eixo 3, pesca de arrasto e bem-estar animal. Barreira, cortisol e luz funcionam juntos: o estresse crônico enfraquece a barreira e a imunidade, e o caso mostra os eixos 1 e 2 juntos.",
+ n:"Não trocar a ordem nem misturar o eixo 3 com o caso clínico. O caso ilustra os eixos 1 e 2."},
+{q:"Por que a pele e o muco são considerados barreira imune no peixe?",
+ r:"A pele do peixe não tem queratina. Quem protege é o muco, renovado o tempo todo, com imunoglobulinas, lisozima e lectinas, apoiado pelos tecidos linfoides da pele, das brânquias e do intestino (SALT, GIALT e GALT). Biometria com pressa ou rede áspera tira muco e escamas e abre a porta para Aeromonas e Saprolegnia (Sveen e colaboradores, 2020).",
+ n:"Dizer 'barreira imune', sem 'de'. Dizer 'teleósteos' (não 'teleastase'). Lisozima com z."},
+{q:"O cortisol não é bom? Por que ele vira problema?",
+ r:"No estresse agudo o cortisol ajuda. A alostase é o ajuste normal: libera cortisol, resolve e volta ao normal. O problema é a sobrecarga alostática, quando o estímulo não para, como um gerador de emergência ligado por meses. No crônico (Moreira e colaboradores, 2021) vêm hiperglicemia, dislipidemia e imunossupressão, com queda de linfócitos, trombócitos e fagocitose.",
+ n:"Não dizer que cortisol é sempre ruim. Agudo ajuda; crônico prejudica."},
+{q:"Como você calculou os desvios do Gráfico 1 (por exemplo, cortisol +212%)?",
+ r:"Desvio = (valor menos limite) dividido pelo limite. Cortisol 78 contra o limite superior de 25 ng/mL dá +212%. Triglicerídeos 312 contra 180 dá +73%, glicose 189 contra 120 dá +58% e colesterol 248 contra 160 dá +55%. Nas quedas, usa-se o limite inferior: trombócitos -60% e lisozima -73%.",
+ n:"Não calcular sobre o valor de referência médio. A conta é sempre contra o limite mais próximo (superior ou inferior)."},
+{q:"O que mudou aos 30 e aos 60 dias após a conduta?",
+ r:"Aos 30 dias: cortisol caiu de 78 para 31, ainda 24% acima do limite; glicose 104 (normal); lisozima subiu de 12 para 38, ainda 16% abaixo. Triglicerídeos, colesterol e trombócitos não foram dosados aos 30 dias (n.d.). Aos 60 dias todos os exames normais e nenhuma úlcera nova. A mortalidade foi de 2,1% para 0,4% aos 30 dias.",
+ n:"Não dizer que tudo normalizou aos 30 dias. Aos 30 dias o cortisol ainda estava 24% acima e a lisozima 16% abaixo."},
+{q:"Quais foram os sinais clínicos e o impacto produtivo do plantel?",
+ r:"Tilápia-do-Nilo, 12 tanques de 500 m², com LED de 500 lux ligado 24 horas havia 8 meses. A partir do 6º mês a mortalidade mensal subiu de 0,3% para 2,1%, com úlceras hemorrágicas e letargia, e a conversão alimentar piorou de 1,4 para 2,1, ou seja, 50% mais ração. O diagnóstico foi imunossupressão por estresse crônico com Aeromonas hydrophila.",
+ n:"Dizer 'úlceras hemorrágicas', nunca 'hematomas'. Luz de 500 lux, não 5000."},
+{q:"Não poderia ser só hipóxia, temperatura ou densidade alta em vez da luz?",
+ r:"Pode haver contribuição: cortisol, glicose e lipídios são compatíveis com tilápia sob hipóxia, temperatura alterada e densidade alta (Almeida, 2014; Chen e Luo, 2022). Por isso eu falo em 'compatível com' e reconheço que sem grupo controle não separo as causas. A melhora coincidiu com fotoperíodo 14/10 e ração diurna (Mazur e colaboradores, 2023; Morales-Lange e colaboradores, 2025).",
+ n:"Não negar as causas alternativas. Admitir, citar a literatura e voltar às limitações. Nunca 'prova que'."},
+{q:"Qual é a relação entre luz constante, melatonina e imunidade?",
+ r:"No escuro a pineal produz melatonina, sinal de descanso e recuperação imune. Lazado e colaboradores (2016) mostraram que a luz constante desorganiza a melatonina e os ritmos imunes. Com luz 24 horas não há pico noturno nem fase de restauração. No caso isso é uma expectativa, porque a melatonina não foi dosada.",
+ n:"Nunca 'melanina'. Não afirmar melatonina medida: foi inferida, não dosada."},
+{q:"Qual é a conclusão e a mensagem final do trabalho?",
+ r:"O quadro é compatível com luz constante, cortisol elevado, imunossupressão e infecção; o cortisol caiu para 31 em 30 dias com a conduta. O caso não prova causa e efeito e justifica estudos controlados. Na pesca, defendo a gestão curadora. Barreira, cortisol e luz funcionam juntos, e a abordagem reduz o uso de antimicrobiano. Agradeço a Diana, ao Carlos Eduardo e à banca.",
+ n:"Fechar dizendo 'compatível com', nunca 'prova'. Lembrar de agradecer a orientadora, o coorientador e a banca."},
+{cat:"Barreira imune",q:"Qual a diferença entre Saprolegnia e Aeromonas hydrophila?",
+ r:"Saprolegnia é oomiceto, não é fungo verdadeiro. Aeromonas hydrophila é bactéria oportunista e entra pelas lesões da pele.",
+ n:"Nunca chamar Saprolegnia de fungo verdadeiro."},
+{cat:"Metodologia",q:"Quantos artigos foram levantados e incluídos na revisão integrativa?",
+ r:"Revisão integrativa no PubMed, Web of Science e Scopus, de 2010 a 2025: 312 artigos levantados e 34 incluídos.",
+ n:"Citar as 3 bases (PubMed, WoS, Scopus), período 2010–2025 e os números 312/34."}
+
+];
+var CATS = ["Limites do caso","Melatonina","Eixo do estresse","FAO","Limitações","Conduta clínica","Exames e estatística","Pesca de arrasto","Cronomanejo","CEUA","Metodologia","Visão geral","Barreira imune","Fisiologia do cortisol","Estatística","Evolução clínica","Caso clínico","Causas alternativas","Fotoperíodo e imunidade","Conclusão"];
+var KWS = [["compatível com","não prova causa e efeito","estudos controlados"],["não foi dosada","espera-se","pineal","melatonina"],["HPI","inter-renal","CRH","ACTH","cortisol"],["87,5 milhões","90,3 milhões","FAO 2022","aquicultura x captura"],["caso único","sem controle","sem antibiograma","tratamentos combinados"],["14L:10E","florfenicol 15 mg/kg","NaCl 0,5%","vitamina C","beta-glucanos"],["28 mil/µL","-60%","12 U/mL","-73%","27%"],["Cook 2018","Soetaert 2015","cortisol 10 a 100 vezes","gestão curadora"],["6 h após o amanhecer","ectotérmica","diurna","nitrogênio"],["Parecer 73A/2026","04/12/2026"],["revisão integrativa","PubMed","Web of Science","Scopus","2010 a 2025"],["barreira","neuroendócrino","pesca de arrasto"],["sem queratina","muco","SALT GIALT GALT","Sveen 2020"],["alostase","sobrecarga alostática","Moreira 2021"],["(valor − limite) / limite","+212%","+73%","+58%","+55%"],["cortisol 31","lisozima 38","n.d.","60 dias"],["500 lux","0,3% para 2,1%","1,4 para 2,1","úlceras hemorrágicas"],["hipóxia","temperatura","densidade","Almeida 2014","Chen e Luo 2022"],["Lazado 2016","pico noturno","restauração"],["compatível com","gestão curadora","menos antimicrobiano","agradecimento"]];
+(window.TCCBancoExtra ? window.TCCBancoExtra.PERGUNTAS_BANCA_EXTRA : []).forEach(function(e){ PERGUNTAS.push({q:e.q,r:e.r,n:e.n}); CATS.push(e.cat); KWS.push(["nível: " + e.dif]); });
+function $(i){ return document.getElementById(i); }
+var CH = "treinoDefesaTCC.banca.v1";
+var dom = [], atual = 0;
+function ler(){ try { var o = JSON.parse(localStorage.getItem(CH) || "{}"); if (o && Array.isArray(o.dominadas)) dom = o.dominadas.filter(function(x){ return typeof x === "number" && x >= 0 && x < PERGUNTAS.length; }); } catch(e){ dom = []; } }
+function salvar(){ try { localStorage.setItem(CH, JSON.stringify({dominadas:dom})); return true; } catch(e){ return false; } }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function setResp(abrir){
+  $("bqResp").hidden = !abrir; $("bqVer").setAttribute("aria-expanded", abrir ? "true" : "false");
+  $("bqVer").textContent = abrir ? "Esconder resposta-modelo" : "Ver resposta-modelo";
+}
+function nav(){
+  var h = ""; for (var i = 0; i < PERGUNTAS.length; i++) h += '<button type="button" data-i="' + i + '" class="' + (i === atual ? "ativo " : "") + (dom.indexOf(i) >= 0 ? "dom" : "") + '" aria-label="Pergunta ' + (i+1) + (dom.indexOf(i) >= 0 ? ", dominada" : "") + '">' + (i+1) + '</button>';
+  $("bqNav").innerHTML = h;
+}
+function render(){
+  var p = PERGUNTAS[atual];
+  $("bqNum").textContent = "Pergunta " + (atual+1) + " de " + PERGUNTAS.length + " · " + CATS[atual];
+  $("bqPergunta").textContent = p.q;
+  $("bqResp").innerHTML = '<h4>Resposta-modelo</h4><p>' + esc(p.r) + '</p><p class="bq-nao"><b>Pegadinha / o que NÃO dizer:</b> ' + esc(p.n) + '</p><p class="meta-linha"><b>Palavras-chave:</b> ' + esc(KWS[atual].join(" · ")) + '</p>';
+  setResp(false);
+  var d = dom.indexOf(atual) >= 0;
+  $("bqDom").setAttribute("aria-pressed", d ? "true" : "false"); $("bqDom").textContent = d ? "Dominada ✓ (desmarcar)" : "Marcar como dominada";
+  $("bqResumo").textContent = "· dominadas " + dom.length + "/" + PERGUNTAS.length;
+  nav();
+}
+function ir(i){ atual = ((i % PERGUNTAS.length) + PERGUNTAS.length) % PERGUNTAS.length; render(); }
+function sortear(){
+  var c = []; for (var i = 0; i < PERGUNTAS.length; i++) if (i !== atual && dom.indexOf(i) < 0) c.push(i);
+  if (!c.length) for (var j = 0; j < PERGUNTAS.length; j++) if (j !== atual) c.push(j);
+  ir(c[Math.floor(Math.random() * c.length)]);
+}
+function alternarDom(){ var k = dom.indexOf(atual); if (k >= 0) dom.splice(k, 1); else dom.push(atual); salvar(); render(); }
+function init(){
+  if (!$("bqPainel")) return;
+  ler(); render();
+  $("bqAnt").addEventListener("click", function(){ ir(atual - 1); });
+  $("bqProx").addEventListener("click", function(){ ir(atual + 1); });
+  $("bqSort").addEventListener("click", sortear);
+  $("bqVer").addEventListener("click", function(){ setResp($("bqResp").hidden); });
+  $("bqDom").addEventListener("click", alternarDom);
+  $("bqNav").addEventListener("click", function(e){ var b = e.target.closest ? e.target.closest("button[data-i]") : null; if (b) ir(Number(b.getAttribute("data-i"))); });
+}
+window.BancaApp = {PERGUNTAS:PERGUNTAS, irPara:ir, atual:function(){ return atual; }, dominadas:function(){ return dom.slice(); }, CHAVE:CH};
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+</script>
+<script>
+(function(){
+function $(i){ return document.getElementById(i); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function gen(o){
+  if (o === null || o === undefined) return "";
+  if (Array.isArray(o)) return "<ul>" + o.map(function(x){ return "<li>" + (typeof x === "object" ? gen(x) : esc(x)) + "</li>"; }).join("") + "</ul>";
+  if (typeof o === "object") return "<ul>" + Object.keys(o).map(function(k){ var v = o[k]; return "<li><b>" + esc(k.replace(/_/g," ")) + ":</b> " + (typeof v === "object" ? gen(v) : esc(v)) + "</li>"; }).join("") + "</ul>";
+  return esc(o);
+}
+var SEC = {
+ rcOrat: function(){ var O = window.TCCOratoria; if (!O) return "<p>Indisponível.</p>";
+   return "<h4>Transições entre blocos</h4><ul>" + O.transicoes.map(function(t){ return "<li><b>Bloco " + t.de + (t.para ? " → " + t.para : " (final)") + " · " + esc(t.corte) + ":</b> " + esc(t.frase) + "</li>"; }).join("") + "</ul>" +
+   "<h4>Recuperação sob pressão</h4><ul>" + O.recuperacao.map(function(t){ return "<li><b>" + esc(t.situacao) + ":</b> " + esc(t.resposta) + "</li>"; }).join("") + "</ul>" +
+   "<h4>Cadência 1:00 a 15:00</h4><ul>" + O.cadenciaCortes.map(function(t){ return "<li><b>" + esc(t.tempo) + " · " + esc(t.fase) + ":</b> " + esc(t.lembrete) + "</li>"; }).join("") + "</ul>"; },
+ rcGlos: function(){ var E = window.TCCBancoExtra; if (!E) return "<p>Indisponível.</p>";
+   return "<h4>Glossário rápido</h4><ul>" + E.GLOSSARIO_OFFLINE.map(function(g){ return "<li><b>" + esc(g.termo) + ":</b> " + esc(g.def) + "</li>"; }).join("") + "</ul>"; },
+ rcFato: function(){ var F = window.TCCBaseFactual; if (!F) return "<p>Indisponível.</p>";
+   return "<h4>Base factual (Banner A0 e TCC)</h4>" + gen(F); },
+ rcSim: function(){ var B = window.BancaApp; if (!B) return "<p>Indisponível.</p>";
+   var n = B.PERGUNTAS.length, pool = []; for (var i = 0; i < n; i++) pool.push(i);
+   pool.sort(function(){ return Math.random() - 0.5; }); var sel = pool.slice(0, 5);
+   return "<h4>Simulado: 15 min + 5 perguntas sorteadas</h4><p>1) Fale os 8 blocos em voz alta, um de cada vez, usando o cronômetro do bloco. 2) Depois responda as 5 perguntas abaixo em voz alta, sem olhar a resposta-modelo. Toque para abrir a pergunta no painel da banca.</p><ol>" +
+   sel.map(function(i){ return '<li><button type="button" data-q="' + i + '">' + esc(B.PERGUNTAS[i].q) + "</button></li>"; }).join("") + "</ol>"; }
+};
+function fechar(){ $("rcBox").hidden = true; Object.keys(SEC).forEach(function(k){ $(k).setAttribute("aria-expanded","false"); }); }
+var aberta = null;
+function abrir(k){
+  if (aberta === k && !$("rcBox").hidden){ fechar(); aberta = null; return; }
+  fechar(); $("rcBox").innerHTML = SEC[k](); $("rcBox").hidden = false; $(k).setAttribute("aria-expanded","true"); aberta = k;
+}
+function st(m){ $("rcStatus").textContent = m; }
+function exportar(){
+  try {
+    var txt = window.TCCBancoExtra.exportarBackupCompleto();
+    var blob = new Blob([txt], {type:"application/json"}); var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "treino_defesa_backup_completo.json"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500); st("Backup exportado.");
+  } catch(e){ st("Não consegui exportar: " + e.message); }
+}
+function importar(f){
+  if (!f) return; var fr = new FileReader();
+  fr.onload = function(){ try { window.TCCBancoExtra.importarBackupCompleto(String(fr.result)); st("Backup importado. Recarregando..."); setTimeout(function(){ location.reload(); }, 700); } catch(e){ st("Arquivo inválido: " + e.message); } };
+  fr.onerror = function(){ st("Não consegui ler o arquivo."); };
+  fr.readAsText(f);
+}
+function init(){
+  if (!$("rcPainel")) return;
+  Object.keys(SEC).forEach(function(k){ $(k).addEventListener("click", function(){ abrir(k); }); });
+  $("rcExp").addEventListener("click", exportar);
+  $("rcImp").addEventListener("click", function(){ $("rcArq").click(); });
+  $("rcArq").addEventListener("change", function(){ importar(this.files && this.files[0]); this.value = ""; });
+  $("rcBox").addEventListener("click", function(e){ var b = e.target.closest ? e.target.closest("button[data-q]") : null; if (b && window.BancaApp){ window.BancaApp.irPara(Number(b.getAttribute("data-q"))); var p = $("bqPainel"); if (p && p.scrollIntoView) p.scrollIntoView(); } });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+</script>
+</body>
+</html>
