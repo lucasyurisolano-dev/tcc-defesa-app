@@ -62,8 +62,6 @@ body.pseudo-fs{position:fixed;inset:0;overflow:auto;z-index:9999}
 #bqResp .bq-nao{color:var(--at);margin-top:8px}#bqResp p{overflow-wrap:anywhere}
 #bqResumo{margin:2px 0}
 
-#rcPainel .linha button{font-size:13px}
-#rcBox{max-height:60vh;overflow:auto}#rcBox h4{color:var(--at)}#rcBox ul{padding-left:18px;margin:4px 0}#rcBox li,#rcBox p{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -88,10 +86,6 @@ body.pseudo-fs{position:fixed;inset:0;overflow:auto;z-index:9999}
 <div class="linha"><button id="bqAnt" type="button">◀ Anterior</button><button id="bqProx" type="button">Próxima ▶</button><button id="bqSort" type="button">Sortear pergunta</button></div>
 <div class="linha"><button id="bqVer" type="button" aria-expanded="false" aria-controls="bqResp">Ver resposta-modelo</button><button id="bqDom" type="button" aria-pressed="false">Marcar como dominada</button></div>
 <div id="bqResp" class="caixa" hidden></div></div>
-<div class="pn" id="rcPainel"><h3>Recursos offline <small class="meta-linha">(tudo guardado neste arquivo)</small></h3>
-<div class="linha"><button id="rcOrat" type="button" aria-expanded="false">Oratória e transições</button><button id="rcGlos" type="button" aria-expanded="false">Glossário</button><button id="rcFato" type="button" aria-expanded="false">Base factual</button><button id="rcSim" type="button" aria-expanded="false">Simulado</button></div>
-<div class="linha"><button id="rcExp" type="button">Exportar backup (JSON)</button><button id="rcImp" type="button">Importar backup (JSON)</button><input type="file" id="rcArq" accept="application/json,.json" hidden><small id="rcStatus" class="meta-linha"></small></div>
-<div id="rcBox" class="caixa" hidden></div></div>
 </main>
 <aside><div class="pn"><h3>Meta</h3><div class="linha"><label>Nota-meta (0 a 10) <input id="metaInput" type="number" min="0" max="10" step="0.5"></label><span id="seloMeta" class="selo" hidden>Meta travada</span></div><small class="meta-linha">A meta trava na primeira nota registrada.</small></div>
 <div class="pn"><h3>Estatística geral</h3><div id="stats"></div><canvas id="grafico" width="600" height="160"></canvas><div id="statsBloco"></div></div>
